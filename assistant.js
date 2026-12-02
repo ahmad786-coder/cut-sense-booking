@@ -37,7 +37,11 @@
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data || !data.reply) {
-        appendMsg('Assistant', 'AI assistant abhi unavailable hai — baraye meharbani neeche booking form use karein.');
+        appendMsg(
+          'Assistant',
+          (data && typeof data.error === 'string' && data.error) ||
+            'AI assistant abhi unavailable hai — baraye meharbani neeche booking form use karein.',
+        );
         return;
       }
       const reply = String(data.reply);
