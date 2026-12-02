@@ -67,9 +67,21 @@
         <button type="button" id="book-another-btn" class="btn-outline full">Book Another | نئی بکنگ</button>
       </div>
     </section>
+
+    <section class="card" id="assistant-section">
+      <h2>AI Booking Assistant | اے آئی اسسٹنٹ</h2>
+      <div id="chat-log" style="max-height:240px;overflow-y:auto;margin-bottom:12px;padding:10px;background:#0A0A0A;border:1px solid #2B2B2B;border-radius:10px;">
+        <p class="muted" style="margin:0;">Assalam-o-Alaikum! Kya mein aapki booking kar dun? (Services, prices, timings, ya booking poochein)</p>
+      </div>
+      <form id="chat-form" style="display:flex;gap:8px;">
+        <input type="text" id="chat-input" placeholder="Ask or book... / پوچھیں یا بک کریں" style="flex:1;" required />
+        <button type="submit" id="chat-send" class="btn-gold">Send</button>
+      </form>
+    </section>
   </main>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script src="assistant.js"></script>
 </body>
 </html>
