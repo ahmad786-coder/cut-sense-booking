@@ -109,15 +109,14 @@
         );
       }
 
-      function announceServing(row) {
+      function announceServing(row, chairNumber) {
         if (!speechSupported || !soundEnabled) return;
-        const key = `${row.token_label}|${row.chair_name}`;
+        const key = `${row.token_label}|${chairNumber}`;
         if (announcedTokens.has(key)) return;
         announcedTokens.add(key);
 
         const name = (row.first_name || '').trim() || 'Guest';
-        const chair = (row.chair_name || 'chair').trim();
-        const text = `Token ${row.token_label}, ${name}, please ${chair} pe tashreef lain`;
+        const text = `Token ${row.token_label}, ${name}, please chair number ${chairNumber} pe tashreef lain`;
         const utter = new SpeechSynthesisUtterance(text);
         const voice = pickVoice();
         if (voice) {
@@ -172,7 +171,7 @@
               <div class="serving-chair">${escapeHtml(r.chair_name)}</div>
             </div>
           `).join('');
-          serving.forEach(announceServing);
+          serving.forEach((r, idx) => announceServing(r, idx + 1));
         }
 
         waitingTitle.textContent = `Waiting • انتظار میں (${waiting.length})`;
