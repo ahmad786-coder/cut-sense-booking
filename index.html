@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cut Sense Salon — Online Booking | آن لائن بکنگ</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <img src="logo_gold.png" alt="Cut Sense Salon" class="logo" />
+    <h1>Cut Sense Salon</h1>
+    <p class="subtitle">Men's Barbershop • Rahim Yar Khan | کٹ سینس سیلون</p>
+    <p class="meta">8:00 AM – 12:00 AM Daily • Main Road Shahnawaz Colony, Foji Chowk</p>
+    <div class="header-links">
+      <a href="tel:03083051009" class="btn-outline">Call 0308-3051009</a>
+      <a href="https://wa.me/923083051009" target="_blank" rel="noopener" class="btn-gold">WhatsApp</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Packages &amp; Services | پیکیجز اور سروسز</h2>
+      <div id="packages-grid" class="packages-grid"></div>
+      <h3 class="mt">Single Services (No fixed price) | سنگل سروسز</h3>
+      <p id="single-services" class="muted"></p>
+    </section>
+
+    <section class="card" id="booking-section">
+      <h2>Book Appointment | اپائنٹمنٹ بک کریں</h2>
+      <form id="booking-form">
+        <label>Service | سروس
+          <select id="service-select" required></select>
+        </label>
+
+        <label>Barber | باربر
+          <select id="employee-select">
+            <option value="">Any Available Barber | کوئی بھی دستیاب باربر</option>
+          </select>
+        </label>
+
+        <label>Date | تاریخ
+          <input type="date" id="date-input" required />
+        </label>
+
+        <div class="slots-wrap">
+          <span class="label-text">Time Slot (8:00 AM – 12:00 AM) | وقت منتخب کریں</span>
+          <div id="slots-grid" class="slots-grid"></div>
+        </div>
+
+        <label>Your Name | آپ کا نام
+          <input type="text" id="name-input" placeholder="e.g. Ali Raza" required />
+        </label>
+
+        <label>WhatsApp Number | واٹس ایپ نمبر
+          <input type="tel" id="whatsapp-input" placeholder="03XX-XXXXXXX" required />
+        </label>
+
+        <p id="form-error" class="error hidden"></p>
+        <button type="submit" id="submit-btn" class="btn-gold full">Book Now | بک کریں</button>
+      </form>
+
+      <div id="confirmation-box" class="confirmation hidden">
+        <h3>Booking Received! | بکنگ موصول ہو گئی</h3>
+        <p id="confirm-details"></p>
+        <p class="muted">Owner will confirm — we will contact you on WhatsApp.<br/>اونر کنفرم کرے گا — ہم آپ سے واٹس ایپ پر رابطہ کریں گے۔</p>
+        <button type="button" id="book-another-btn" class="btn-outline full">Book Another | نئی بکنگ</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

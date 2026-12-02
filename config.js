@@ -1,0 +1,1 @@
+window.CUT_SENSE_CONFIG = { supabaseUrl: 'https://kjzezohidilevktittoj.supabase.co', supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqemV6b2hpZGlsZXZrdGl0dG9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjI0NzUsImV4cCI6MjExMTY5ODQ3NX0.yKG5wawHcIP01PuP4YsUUwASnzWXXmz4I7yQEarG-DY', shopId: 'c075e05e-0001-4000-8000-000000000001' };
