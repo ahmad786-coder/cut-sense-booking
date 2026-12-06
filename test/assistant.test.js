@@ -153,6 +153,12 @@ test('(f) AI outage shows fallback and the booking form still submits', async ()
   elements.get('service-select').value = 'Gold';
   elements.get('name-input').value = 'TEST — Delete Me';
   elements.get('whatsapp-input').value = '923000000001';
+  // The form now disables today's elapsed slots, so pick a future date.
+  const dateInput = elements.get('date-input');
+  const future = new Date(Date.now() + 2 * 86400000);
+  dateInput.value = `${future.getFullYear()}-${String(future.getMonth() + 1).padStart(2, '0')}-${String(future.getDate()).padStart(2, '0')}`;
+  dateInput.listeners.change();
+  await new Promise((resolve) => setTimeout(resolve, 0));
   const slot = elements.get('slots-grid').children.find(
     (button) => button.textContent === '9:00 AM',
   );

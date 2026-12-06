@@ -71,14 +71,59 @@
     if (match) serviceSelect.value = match.value;
   }
 
-  // Date bounds: today .. +30 days
+  // Date bounds: today .. +30 days, in the VISITOR'S LOCAL timezone.
+  // Never use toISOString() here: that returns the UTC date, which is still
+  // "yesterday" between 00:00 and 04:59 Pakistan time (UTC+5), so the page
+  // used to offer a past date as bookable every night.
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  function localDateString(d) {
+    const y = d.getFullYear();
+    const m = pad2(d.getMonth() + 1);
+    const day = pad2(d.getDate());
+    return `${y}-${m}-${day}`;
+  }
+
+  function todayLocalString() {
+    return localDateString(new Date());
+  }
+
+  // Calendar arithmetic on a plain YYYY-MM-DD (timezone-independent).
+  function isoAddDays(iso, days) {
+    const parts = String(iso).split('-').map(Number);
+    if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return iso;
+    const base = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + days));
+    return `${base.getUTCFullYear()}-${pad2(base.getUTCMonth() + 1)}-${pad2(base.getUTCDate())}`;
+  }
+
+  // Unambiguous display label ("03 Dec 2026"). The native <input type="date">
+  // renders in the browser locale (MM/DD/YYYY here) and cannot be restyled.
+  function displayDate(iso) {
+    const parts = String(iso || '').split('-').map(Number);
+    if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return '';
+    return `${String(parts[2]).padStart(2, '0')} ${MONTHS[parts[1] - 1] || ''} ${parts[0]}`.trim();
+  }
+
+  // Minutes since local midnight for an ISO "HH:MM(:SS)" value.
+  function minutesOfDay(time) {
+    const [h, m] = String(time || '').split(':').map(Number);
+    if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+    return h * 60 + m;
+  }
+
+  function nowLocalMinutes() {
+    const n = new Date();
+    return n.getHours() * 60 + n.getMinutes();
+  }
+
   const dateInput = document.getElementById('date-input');
-  const today = new Date();
-  const maxDate = new Date(today.getTime() + 30 * 86400000);
-  const fmt = (d) => d.toISOString().split('T')[0];
-  dateInput.min = fmt(today);
-  dateInput.max = fmt(maxDate);
-  dateInput.value = fmt(today);
+  const dateLabel = document.getElementById('date-label');
+  const todayIso = todayLocalString();
+  dateInput.min = todayIso;
+  dateInput.max = isoAddDays(todayIso, 30);
+  dateInput.value = todayIso;
+  if (dateLabel) dateLabel.textContent = displayDate(dateInput.value);
 
   const empSelect = document.getElementById('employee-select');
   const slotsGrid = document.getElementById('slots-grid');
@@ -114,7 +159,12 @@
       btn.type = 'button';
       btn.className = 'slot-btn';
       btn.textContent = s.label;
-      btn.disabled = takenSet.has(s.time);
+      // A taken slot and an already-elapsed slot today get the identical
+      // disabled appearance (styles.css .slot-btn:disabled).
+      const elapsedToday =
+        dateInput.value === todayLocalString() &&
+        (minutesOfDay(s.time) ?? 0) <= nowLocalMinutes();
+      btn.disabled = takenSet.has(s.time) || elapsedToday;
       btn.addEventListener('click', () => {
         slotsGrid.querySelectorAll('.slot-btn').forEach((b) => b.classList.remove('selected'));
         btn.classList.add('selected');
@@ -124,7 +174,10 @@
     });
   }
 
-  dateInput.addEventListener('change', loadSlots);
+  dateInput.addEventListener('change', () => {
+    if (dateLabel) dateLabel.textContent = displayDate(dateInput.value);
+    loadSlots();
+  });
   empSelect.addEventListener('change', loadSlots);
 
   const form = document.getElementById('booking-form');
@@ -138,6 +191,21 @@
     if (!selectedTime) {
       errorEl.textContent = 'Please select a time slot.';
       errorEl.classList.remove('hidden');
+      return;
+    }
+    // Client guard (the server enforces this too): a typed-in past date or an
+    // elapsed slot must never reach the RPC.
+    const chosenDate = dateInput.value;
+    const todayStr = todayLocalString();
+    const chosenMinutes = minutesOfDay(selectedTime) ?? 0;
+    if (
+      chosenDate < todayStr ||
+      (chosenDate === todayStr && chosenMinutes <= nowLocalMinutes())
+    ) {
+      errorEl.textContent =
+        'Guzri hui tareekh / waqt pe booking nahi ho sakti — aaj ya aane wali tareekh chunein';
+      errorEl.classList.remove('hidden');
+      loadSlots();
       return;
     }
     const norm = normalizeWhatsApp(document.getElementById('whatsapp-input').value);
@@ -158,7 +226,7 @@
         p_employee_id: empSelect.value || null,
       });
       form.classList.add('hidden');
-      confirmDetails.textContent = `Ref: ${String(bookingId).slice(0, 8)} • ${serviceSelect.value} • ${dateInput.value} ${selectedTime}`;
+      confirmDetails.textContent = `Ref: ${String(bookingId).slice(0, 8)} • ${serviceSelect.value} • ${displayDate(dateInput.value)} ${selectedTime}`;
       confirmBox.classList.remove('hidden');
     } catch (err) {
       errorEl.textContent = err.message || 'Slot unavailable. Please pick another slot.';
@@ -171,7 +239,8 @@
     confirmBox.classList.add('hidden');
     form.classList.remove('hidden');
     form.reset();
-    dateInput.value = fmt(today);
+    dateInput.value = todayLocalString();
+    if (dateLabel) dateLabel.textContent = displayDate(dateInput.value);
     loadSlots();
   });
 
