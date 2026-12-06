@@ -244,6 +244,56 @@
     loadSlots();
   });
 
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('cutSenseBookingIntent', (event) => {
+      const intent = event && event.detail ? event.detail : {};
+
+      if (intent.service) {
+        const serviceMatch = Array.from(serviceSelect.options).find(
+          (option) => option.value.toLowerCase() === String(intent.service).toLowerCase(),
+        );
+        if (serviceMatch) serviceSelect.value = serviceMatch.value;
+      }
+
+      if (intent.barber) {
+        const barberMatch = Array.from(empSelect.options).find((option) =>
+          option.value === String(intent.barber) ||
+          option.textContent.toLowerCase() === String(intent.barber).toLowerCase()
+        );
+        if (barberMatch) empSelect.value = barberMatch.value;
+      }
+
+      if (intent.date && /^\d{4}-\d{2}-\d{2}$/.test(String(intent.date))) {
+        dateInput.value = String(intent.date);
+        if (dateLabel) dateLabel.textContent = displayDate(dateInput.value);
+      }
+
+      Promise.resolve(loadSlots()).then(() => {
+        if (intent.time) {
+          const match = /^(\d{1,2}):(\d{2})(:\d{2})?$/.exec(String(intent.time));
+          if (match) {
+            const h = Number(match[1]);
+            const m = Number(match[2]);
+            const period = h >= 12 ? 'PM' : 'AM';
+            const h12 = h === 0 ? 12 : (h > 12 ? h - 12 : h);
+            const label = `${h12}:${String(m).padStart(2, '0')} ${period}`;
+            const slotButton = slotsGrid.children.find(
+              (button) => button.textContent === label && !button.disabled,
+            );
+            if (slotButton) slotButton.click();
+          }
+        }
+
+        const submitButton = document.getElementById('submit-btn');
+        if (submitButton && typeof submitButton.scrollIntoView === 'function') {
+          submitButton.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (typeof document.getElementById('booking-section')?.scrollIntoView === 'function') {
+          document.getElementById('booking-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  }
+
   loadEmployees();
   loadSlots();
 })();

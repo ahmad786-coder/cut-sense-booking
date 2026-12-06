@@ -1,12 +1,70 @@
 (function () {
   const cfg = window.CUT_SENSE_CONFIG;
-  const chatLog = document.getElementById('chat-log');
-  const chatForm = document.getElementById('chat-form');
-  const chatInput = document.getElementById('chat-input');
-  const chatSend = document.getElementById('chat-send');
+  const getById = typeof document !== 'undefined' && typeof document.getElementById === 'function'
+    ? (id) => document.getElementById(id)
+    : () => null;
+  const chatLog = getById('chat-log');
+  const chatForm = getById('chat-form');
+  const chatInput = getById('chat-input');
+  const chatSend = getById('chat-send');
+  const conciergeButton = getById('concierge-button');
+  const conciergeDrawer = getById('concierge-drawer');
+  const conciergeBackdrop = getById('concierge-backdrop');
+  const conciergeClose = getById('concierge-close');
+  const heroAiLink = getById('hero-ai-link');
+  const quickActions = getById('quick-actions');
   if (!chatLog || !chatForm || !chatInput) return;
 
   const history = [];
+
+  function openConcierge(event) {
+    if (event) event.preventDefault();
+    conciergeDrawer?.classList.add('open');
+    conciergeDrawer?.setAttribute('aria-hidden', 'false');
+    conciergeBackdrop?.classList.remove('hidden');
+    conciergeButton?.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeConcierge() {
+    conciergeDrawer?.classList.remove('open');
+    conciergeDrawer?.setAttribute('aria-hidden', 'true');
+    conciergeBackdrop?.classList.add('hidden');
+    conciergeButton?.setAttribute('aria-expanded', 'false');
+  }
+
+  conciergeButton?.addEventListener('click', openConcierge);
+  conciergeClose?.addEventListener('click', closeConcierge);
+  conciergeBackdrop?.addEventListener('click', closeConcierge);
+  heroAiLink?.addEventListener('click', openConcierge);
+
+  function parseBookingIntent(reply) {
+    const match = /\[BOOKING_READY:([\s\S]*?)\]/i.exec(reply);
+    if (!match) return null;
+    const payload = match[1].trim();
+    let parsed = null;
+    try {
+      parsed = JSON.parse(payload);
+    } catch (_) {}
+
+    if (!parsed || typeof parsed !== 'object') {
+      parsed = {};
+      payload.split(/[;|]/).forEach((part) => {
+        const pair = /^([a-z_]+)\s*[:=]\s*(.+)$/i.exec(part.trim());
+        if (!pair) return;
+        const key = pair[1].toLower().replaceAll('-', '_');
+        let value = pair[2].trim().replace(/^["']|["']$/g, '');
+        parsed[key] = value;
+      });
+    }
+
+    const intent = {};
+    ['service', 'barber', 'date', 'time'].forEach((key) => {
+      if (typeof parsed[key] === 'string' && parsed[key].trim()) {
+        intent[key] = parsed[key].trim();
+      }
+    });
+    return Object.keys(intent).length ? intent : null;
+  }
 
   function appendMsg(who, text) {
     const p = document.createElement('p');
@@ -17,13 +75,11 @@
     chatLog.scrollTop = chatLog.scrollHeight;
   }
 
-  chatForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const msg = chatInput.value.trim();
-    if (!msg) return;
-    chatInput.value = '';
-    appendMsg('You', msg);
-    history.push({ role: 'user', content: msg });
+  async function sendMessage(msg) {
+    const text = String(msg || '').trim();
+    if (!text) return;
+    appendMsg('You', text);
+    history.push({ role: 'user', content: text });
     chatSend.disabled = true;
 
     try {
@@ -46,6 +102,13 @@
       }
       const reply = String(data.reply);
       history.push({ role: 'assistant', content: reply });
+      const intent = parseBookingIntent(reply);
+      if (intent) {
+        if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+          window.dispatchEvent(new CustomEvent('cutSenseBookingIntent', { detail: intent }));
+        }
+        closeConcierge();
+      }
       const cleanReply = reply.replace(/\[BOOKING_READY:[\s\S]*?\]/g, '').trim();
       appendMsg('Assistant', cleanReply || 'Booking details received!');
     } catch {
@@ -53,5 +116,16 @@
     } finally {
       chatSend.disabled = false;
     }
+  }
+
+  chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = chatInput.value.trim();
+    chatInput.value = '';
+    await sendMessage(msg);
+  });
+
+  quickActions?.querySelectorAll('.quick-chip').forEach((chip) => {
+    chip.addEventListener('click', () => sendMessage(chip.dataset.message || chip.textContent));
   });
 })();

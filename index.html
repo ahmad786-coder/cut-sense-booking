@@ -28,6 +28,7 @@
 
     <section class="card" id="booking-section">
       <h2>Book Appointment | اپائنٹمنٹ بک کریں</h2>
+      <a id="hero-ai-link" class="hero-ai-link" href="#concierge-drawer">Jaldi mein hain? AI Assistant se 10 seconds mein slot book karein →</a>
       <form id="booking-form">
         <label>Service | سروس
           <select id="service-select" required></select>
@@ -69,17 +70,30 @@
       </div>
     </section>
 
-    <section class="card" id="assistant-section">
-      <h2>AI Booking Assistant | اے آئی اسسٹنٹ</h2>
-      <div id="chat-log" style="max-height:240px;overflow-y:auto;margin-bottom:12px;padding:10px;background:#0A0A0A;border:1px solid #2B2B2B;border-radius:10px;">
-        <p class="muted" style="margin:0;">Assalam-o-Alaikum! Kya mein aapki booking kar dun? (Services, prices, timings, ya booking poochein)</p>
-      </div>
-      <form id="chat-form" style="display:flex;gap:8px;">
-        <input type="text" id="chat-input" placeholder="Ask or book... / پوچھیں یا بک کریں" style="flex:1;" required />
-        <button type="submit" id="chat-send" class="btn-gold">Send</button>
-      </form>
-    </section>
   </main>
+
+  <button type="button" id="concierge-button" class="concierge-button" aria-controls="concierge-drawer" aria-expanded="false">
+    ✦ Quick Book with AI
+  </button>
+  <div id="concierge-backdrop" class="concierge-backdrop hidden"></div>
+  <aside id="concierge-drawer" class="concierge-drawer" aria-hidden="true">
+    <div class="concierge-header">
+      <h2>AI Booking Assistant</h2>
+      <button type="button" id="concierge-close" class="concierge-close" aria-label="Close AI assistant">×</button>
+    </div>
+    <div id="chat-log" class="chat-log">
+      <p class="muted">Assalam-o-Alaikum! Kya mein aapki booking kar dun? (Services, prices, timings, ya booking poochein)</p>
+    </div>
+    <div id="quick-actions" class="quick-actions" aria-label="Quick booking questions">
+      <button type="button" class="quick-chip" data-message="Aaj sham 7 baje haircut mil jayega?">Aaj sham 7 baje haircut mil jayega?</button>
+      <button type="button" class="quick-chip" data-message="Groom / Facial packages ke rates kya hain?">Groom / Facial packages ke rates kya hain?</button>
+      <button type="button" class="quick-chip" data-message="Kaun sa barber abhi free hai?">Kaun sa barber abhi free hai?</button>
+    </div>
+    <form id="chat-form" class="chat-form">
+      <input type="text" id="chat-input" placeholder="Ask or book... / پوچھیں یا بک کریں" required />
+      <button type="submit" id="chat-send" class="btn-gold">Send</button>
+    </form>
+  </aside>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
