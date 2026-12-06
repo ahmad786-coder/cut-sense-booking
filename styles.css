@@ -61,6 +61,8 @@ input, select {
   color: var(--text);
   font-size: 1rem;
 }
+select[multiple] { min-height: 144px; }
+select[multiple] option:checked { background: var(--gold); color: #000; }
 .slots-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));

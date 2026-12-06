@@ -8,6 +8,8 @@
     { name: 'Platinum', price: 1999, items: ['Hair Cutting', 'Hair Styling', 'Special Khat/Shave', 'Hair Wash', 'Hair Dandruff/Color', 'Face Skin Polish', 'Full Facial'] },
   ];
   const SINGLES = ['Hair Cutting', 'Hair Styling', 'Khat/Shave', 'Hair Shiner', 'Skin Polish', 'Electric Massage', 'Face Massage', 'Facial', 'Cleansing', 'Hair Color'];
+  let serviceDurations = new Map();
+  let durationCatalogReady = false;
 
   function normalizeWhatsApp(raw) {
     let digits = (raw || '').replace(/\D+/g, '');
@@ -45,30 +47,79 @@
     return data;
   }
 
-  // Render packages & singles
   const pkgGrid = document.getElementById('packages-grid');
-  pkgGrid.innerHTML = PACKAGES.map((p) => `
-    <div class="pkg">
-      <div class="pkg-title">${p.name}</div>
-      <div class="pkg-price">IN JUST Rs ${p.price}</div>
-      <ul class="pkg-items">${p.items.map((i) => `<li>${i}</li>`).join('')}</ul>
-    </div>
-  `).join('');
-  document.getElementById('single-services').textContent = SINGLES.join(' • ');
-
-  // Populate service select + ?service= support
   const serviceSelect = document.getElementById('service-select');
-  [...PACKAGES.map((p) => p.name), ...SINGLES].forEach((name) => {
-    const opt = document.createElement('option');
-    opt.value = name;
-    opt.textContent = name;
-    serviceSelect.appendChild(opt);
-  });
   const params = new URLSearchParams(window.location.search);
   const preService = params.get('service');
-  if (preService) {
-    const match = Array.from(serviceSelect.options).find((o) => o.value.toLowerCase() === preService.toLowerCase());
-    if (match) serviceSelect.value = match.value;
+
+  function durationLabel(name) {
+    const minutes = serviceDurations.get(name);
+    return Number.isInteger(minutes) ? `${minutes} min` : 'Duration unavailable';
+  }
+
+  function selectedServiceNames() {
+    const selected = Array.from(serviceSelect.options)
+      .filter((option) => option.selected)
+      .map((option) => option.value);
+    if (selected.length > 0) return selected;
+    return serviceSelect.value ? [serviceSelect.value] : [];
+  }
+
+  function selectServices(names) {
+    const selected = new Set(names);
+    Array.from(serviceSelect.options).forEach((option) => {
+      option.selected = selected.has(option.value);
+    });
+  }
+
+  function renderCatalog() {
+    pkgGrid.innerHTML = PACKAGES.map((p) => `
+      <div class="pkg">
+        <div class="pkg-title">${p.name} — ${durationLabel(p.name)}</div>
+        <div class="pkg-price">IN JUST Rs ${p.price}</div>
+        <ul class="pkg-items">${p.items.map((i) => `<li>${i}</li>`).join('')}</ul>
+      </div>
+    `).join('');
+    document.getElementById('single-services').textContent = SINGLES
+      .map((name) => `${name} — ${durationLabel(name)}`)
+      .join(' • ');
+    serviceSelect.innerHTML = '';
+    const names = [...PACKAGES.map((p) => p.name), ...SINGLES];
+    names.forEach((name, index) => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = `${name} — ${durationLabel(name)}`;
+      opt.selected = index === 0;
+      opt.defaultSelected = index === 0;
+      serviceSelect.appendChild(opt);
+    });
+    if (preService) {
+      const match = names.find((name) => name.toLowerCase() === preService.toLowerCase());
+      if (match) selectServices([match]);
+    }
+  }
+
+  async function loadServiceDurations() {
+    try {
+      const rows = await rpc('get_public_service_durations', { p_shop_id: cfg.shopId });
+      if (!Array.isArray(rows) || rows.length === 0) {
+        throw new Error('No service durations are configured.');
+      }
+      serviceDurations = new Map(
+        (rows || []).map((row) => [row.service_name, Number(row.duration_minutes)]),
+      );
+      durationCatalogReady = serviceDurations.size > 0 &&
+        Array.from(serviceDurations.values()).every(
+          (minutes) => Number.isInteger(minutes) && minutes > 0 && minutes <= 960,
+        );
+      if (!durationCatalogReady) throw new Error('No service durations are configured.');
+      renderCatalog();
+      await loadSlots();
+    } catch (error) {
+      document.getElementById('availability-note').textContent =
+        `Unable to load service durations: ${error.message || 'Please try again.'}`;
+      slotsGrid.innerHTML = '';
+    }
   }
 
   // Date bounds: today .. +30 days, in the VISITOR'S LOCAL timezone.
@@ -112,6 +163,14 @@
     return h * 60 + m;
   }
 
+  function timeLabel(time) {
+    const [hour, minute] = String(time || '').split(':').map(Number);
+    if (!Number.isFinite(hour) || !Number.isFinite(minute)) return String(time || '');
+    const period = hour >= 12 ? 'PM' : 'AM';
+    const hour12 = hour === 0 ? 12 : (hour > 12 ? hour - 12 : hour);
+    return `${hour12}:${String(minute).padStart(2, '0')} ${period}`;
+  }
+
   function nowLocalMinutes() {
     const n = new Date();
     return n.getHours() * 60 + n.getMinutes();
@@ -127,6 +186,7 @@
 
   const empSelect = document.getElementById('employee-select');
   const slotsGrid = document.getElementById('slots-grid');
+  const availabilityNote = document.getElementById('availability-note');
   let selectedTime = null;
 
   async function loadEmployees() {
@@ -144,27 +204,50 @@
   async function loadSlots() {
     selectedTime = null;
     slotsGrid.innerHTML = '';
-    let takenSet = new Set();
+    availabilityNote.textContent = '';
+    const services = selectedServiceNames();
+    if (!durationCatalogReady || services.length === 0) {
+      availabilityNote.textContent = services.length === 0
+        ? 'Select at least one service.'
+        : 'Service durations are not available.';
+      return;
+    }
+    let rows;
     try {
-      const rows = await rpc('get_public_slot_availability', {
+      rows = await rpc('get_public_booking_options', {
         p_shop_id: cfg.shopId,
         p_date: dateInput.value,
         p_employee_id: empSelect.value || null,
+        p_services: services,
       });
-      takenSet = new Set((rows || []).map((r) => r.time));
-    } catch (_) {}
+      if (
+        !Array.isArray(rows) ||
+        rows.length === 0 ||
+        rows.some((row) =>
+          typeof row.time !== 'string' ||
+          typeof row.available !== 'boolean' ||
+          !Number.isInteger(Number(row.duration_minutes))
+        )
+      ) {
+        throw new Error('The availability service returned invalid slot data.');
+      }
+    } catch (error) {
+      availabilityNote.textContent =
+        `Unable to load slot availability: ${error.message || 'Please retry.'}`;
+      return;
+    }
 
-    generateDailySlots().forEach((s) => {
+    (rows || []).forEach((s) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'slot-btn';
-      btn.textContent = s.label;
+      btn.textContent = timeLabel(s.time);
       // A taken slot and an already-elapsed slot today get the identical
       // disabled appearance (styles.css .slot-btn:disabled).
       const elapsedToday =
         dateInput.value === todayLocalString() &&
         (minutesOfDay(s.time) ?? 0) <= nowLocalMinutes();
-      btn.disabled = takenSet.has(s.time) || elapsedToday;
+      btn.disabled = s.available !== true || elapsedToday;
       btn.addEventListener('click', () => {
         slotsGrid.querySelectorAll('.slot-btn').forEach((b) => b.classList.remove('selected'));
         btn.classList.add('selected');
@@ -172,8 +255,15 @@
       });
       slotsGrid.appendChild(btn);
     });
+    const duration = Number(rows && rows[0] && rows[0].duration_minutes);
+    const next = (rows || []).find((row) => row.next_available_date && row.next_available_time);
+    availabilityNote.textContent = [
+      Number.isFinite(duration) && duration > 0 ? `Selected services: ${duration} min.` : '',
+      next ? `Next available: ${displayDate(next.next_available_date)} ${timeLabel(next.next_available_time)}.` : '',
+    ].filter(Boolean).join(' ');
   }
 
+  serviceSelect.addEventListener('change', loadSlots);
   dateInput.addEventListener('change', () => {
     if (dateLabel) dateLabel.textContent = displayDate(dateInput.value);
     loadSlots();
@@ -190,6 +280,12 @@
     errorEl.classList.add('hidden');
     if (!selectedTime) {
       errorEl.textContent = 'Please select a time slot.';
+      errorEl.classList.remove('hidden');
+      return;
+    }
+    const services = selectedServiceNames();
+    if (services.length === 0) {
+      errorEl.textContent = 'Please select at least one service.';
       errorEl.classList.remove('hidden');
       return;
     }
@@ -216,17 +312,22 @@
     }
 
     try {
-      const bookingId = await rpc('create_public_booking', {
+      const bookingParams = {
         p_shop_id: cfg.shopId,
         p_name: document.getElementById('name-input').value.trim(),
         p_whatsapp: norm,
-        p_service: serviceSelect.value,
         p_date: dateInput.value,
         p_time: selectedTime,
         p_employee_id: empSelect.value || null,
-      });
+      };
+      const bookingId = await rpc(
+        services.length === 1 ? 'create_public_booking' : 'create_public_booking_multi',
+        services.length === 1
+          ? { ...bookingParams, p_service: services[0] }
+          : { ...bookingParams, p_services: services },
+      );
       form.classList.add('hidden');
-      confirmDetails.textContent = `Ref: ${String(bookingId).slice(0, 8)} • ${serviceSelect.value} • ${displayDate(dateInput.value)} ${selectedTime}`;
+      confirmDetails.textContent = `Ref: ${String(bookingId).slice(0, 8)} • ${services.join(' + ')} • ${displayDate(dateInput.value)} ${selectedTime}`;
       confirmBox.classList.remove('hidden');
     } catch (err) {
       errorEl.textContent = err.message || 'Slot unavailable. Please pick another slot.';
@@ -240,6 +341,7 @@
     form.classList.remove('hidden');
     form.reset();
     dateInput.value = todayLocalString();
+    selectServices([PACKAGES[0].name]);
     if (dateLabel) dateLabel.textContent = displayDate(dateInput.value);
     loadSlots();
   });
@@ -252,7 +354,7 @@
         const serviceMatch = Array.from(serviceSelect.options).find(
           (option) => option.value.toLowerCase() === String(intent.service).toLowerCase(),
         );
-        if (serviceMatch) serviceSelect.value = serviceMatch.value;
+        if (serviceMatch) selectServices([serviceMatch.value]);
       }
 
       if (intent.barber) {
@@ -295,5 +397,5 @@
   }
 
   loadEmployees();
-  loadSlots();
+  loadServiceDurations();
 })();

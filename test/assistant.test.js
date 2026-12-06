@@ -7,7 +7,7 @@ const vm = require('node:vm');
 class Element {
   constructor(id = '') {
     this.id = id;
-    this.value = '';
+    this._value = '';
     this.disabled = false;
     this.children = [];
     this.listeners = {};
@@ -19,6 +19,22 @@ class Element {
       add: () => {},
       remove: () => {},
     };
+  }
+
+  get value() {
+    if (this.id === 'service-select') {
+      return this.children.find((child) => child.selected)?.value || this._value;
+    }
+    return this._value;
+  }
+
+  set value(value) {
+    this._value = value;
+    if (this.id === 'service-select') {
+      this.children.forEach((child) => {
+        child.selected = child.value === value;
+      });
+    }
   }
 
   set innerHTML(value) {
@@ -64,6 +80,7 @@ test('(f) AI outage shows fallback and the booking form still submits', async ()
     'date-input',
     'employee-select',
     'slots-grid',
+    'availability-note',
     'booking-form',
     'form-error',
     'confirmation-box',
@@ -83,7 +100,7 @@ test('(f) AI outage shows fallback and the booking form still submits', async ()
   };
   const requests = [];
   let assistantRequests = 0;
-  const fetch = async (url) => {
+  const fetch = async (url, options) => {
     requests.push(url);
     if (url.endsWith('/functions/v1/salon-assistant')) {
       assistantRequests += 1;
@@ -98,8 +115,33 @@ test('(f) AI outage shows fallback and the booking form still submits', async ()
     if (url.endsWith('/get_public_employees')) {
       return { ok: true, json: async () => [] };
     }
-    if (url.endsWith('/get_public_slot_availability')) {
-      return { ok: true, json: async () => [] };
+    if (url.endsWith('/get_public_service_durations')) {
+      return {
+        ok: true,
+        json: async () => [
+          { service_name: 'CutSense Special', duration_minutes: 45 },
+          { service_name: 'Gold', duration_minutes: 60 },
+          { service_name: 'Hair Cutting', duration_minutes: 30 },
+        ],
+      };
+    }
+    if (url.endsWith('/get_public_booking_options')) {
+      const body = JSON.parse(options.body);
+      return {
+        ok: true,
+        json: async () => Array.from({ length: 32 }, (_, index) => {
+          const minutes = 480 + index * 30;
+          const hour = Math.floor(minutes / 60);
+          const minute = minutes % 60;
+          return {
+            time: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`,
+            available: true,
+            duration_minutes: 60,
+            next_available_date: body.p_date,
+            next_available_time: '08:00:00',
+          };
+        }),
+      };
     }
     if (url.endsWith('/create_public_booking')) {
       return { ok: true, json: async () => 'test-booking-id' };

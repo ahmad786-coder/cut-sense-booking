@@ -19,7 +19,7 @@ const vm = require('node:vm');
 class Element {
   constructor(id = '') {
     this.id = id;
-    this.value = '';
+    this._value = '';
     this.disabled = false;
     this.children = [];
     this.listeners = {};
@@ -33,6 +33,22 @@ class Element {
       remove: (name) => classes.delete(name),
       contains: (name) => classes.has(name),
     };
+  }
+
+  get value() {
+    if (this.id === 'service-select') {
+      return this.children.find((child) => child.selected)?.value || this._value;
+    }
+    return this._value;
+  }
+
+  set value(value) {
+    this._value = value;
+    if (this.id === 'service-select') {
+      this.children.forEach((child) => {
+        child.selected = child.value === value;
+      });
+    }
   }
 
   set innerHTML(value) {
@@ -103,6 +119,7 @@ function loadPage({ nowMs }) {
     'date-label',
     'employee-select',
     'slots-grid',
+    'availability-note',
     'booking-form',
     'form-error',
     'confirmation-box',
@@ -123,10 +140,38 @@ function loadPage({ nowMs }) {
     if (url.endsWith('/get_public_employees')) {
       return { ok: true, json: async () => [] };
     }
-    if (url.endsWith('/get_public_slot_availability')) {
-      return { ok: true, json: async () => [] };
+    if (url.endsWith('/get_public_service_durations')) {
+      return {
+        ok: true,
+        json: async () => [
+          { service_name: 'CutSense Special', duration_minutes: 45 },
+          { service_name: 'Gold', duration_minutes: 60 },
+          { service_name: 'Hair Cutting', duration_minutes: 30 },
+        ],
+      };
     }
-    if (url.endsWith('/create_public_booking')) {
+    if (url.endsWith('/get_public_booking_options')) {
+      const body = JSON.parse(options.body);
+      return {
+        ok: true,
+        json: async () => Array.from({ length: 32 }, (_, index) => {
+          const minutes = 480 + index * 30;
+          const hour = Math.floor(minutes / 60);
+          const minute = minutes % 60;
+          return {
+            time: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`,
+            available: true,
+            duration_minutes: body.p_services.length === 2 ? 75 : 60,
+            next_available_date: body.p_date,
+            next_available_time: '08:00:00',
+          };
+        }),
+      };
+    }
+    if (
+      url.endsWith('/create_public_booking') ||
+      url.endsWith('/create_public_booking_multi')
+    ) {
       return { ok: true, json: async () => 'abcdef12-3456-7890-abcd-ef1234567890' };
     }
     throw new Error(`Unexpected request: ${url}`);
@@ -281,4 +326,43 @@ test('(d) submit guard blocks a today slot that elapsed after the page loaded', 
 
   assert.ok(page.requests.some((r) => r.url.endsWith('/create_public_booking')));
   assert.match(page.elements.get('confirm-details').textContent, /04 Dec 2026/);
+});
+
+test('(e) page allows multiple services and sends every line to the server', async () => {
+  const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /<select id="service-select" required multiple\b/);
+
+  const page = loadPage({ nowMs: PKT_0100_3DEC });
+  await page.flush();
+  const serviceSelect = page.elements.get('service-select');
+  serviceSelect.children.forEach((option) => { option.selected = false; });
+  const services = ['Gold', 'Hair Cutting'];
+  services.forEach((name) => {
+    const option = serviceSelect.children.find((item) => item.value === name);
+    assert.ok(option, `${name} option rendered`);
+    option.selected = true;
+  });
+  serviceSelect.listeners.change();
+  await page.flush();
+
+  const optionsRequests = page.requests.filter(
+    (request) => request.url.endsWith('/get_public_booking_options'),
+  );
+  const optionsRequest = optionsRequests[optionsRequests.length - 1];
+  assert.deepEqual(optionsRequest.body.p_services, services);
+  assert.match(page.elements.get('availability-note').textContent, /75 min/);
+  assert.match(serviceSelect.children.find((option) => option.value === 'Gold').textContent, /60 min/);
+  assert.match(serviceSelect.children.find((option) => option.value === 'Hair Cutting').textContent, /30 min/);
+
+  slot(page.elements, '9:00 AM').click();
+  page.elements.get('name-input').value = 'Multiple Service Test';
+  page.elements.get('whatsapp-input').value = '923000000099';
+  await page.elements.get('booking-form').listeners.submit({ preventDefault() {} });
+
+  const createRequest = page.requests.find(
+    (request) => request.url.endsWith('/create_public_booking_multi'),
+  );
+  assert.ok(createRequest, 'multiple selections use the multi-service RPC');
+  assert.deepEqual(createRequest.body.p_services, services);
+  assert.match(page.elements.get('confirm-details').textContent, /Gold \+ Hair Cutting/);
 });

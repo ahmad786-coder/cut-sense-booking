@@ -31,8 +31,9 @@
       <a id="hero-ai-link" class="hero-ai-link" href="#concierge-drawer">Jaldi mein hain? AI Assistant se 10 seconds mein slot book karein →</a>
       <form id="booking-form">
         <label>Service | سروس
-          <select id="service-select" required></select>
+          <select id="service-select" required multiple size="6"></select>
         </label>
+        <p class="muted">Select one or more services. Durations are set by the shop owner.</p>
 
         <label>Barber | باربر
           <select id="employee-select">
@@ -48,6 +49,7 @@
         <div class="slots-wrap">
           <span class="label-text">Time Slot (8:00 AM – 12:00 AM) | وقت منتخب کریں</span>
           <div id="slots-grid" class="slots-grid"></div>
+          <p id="availability-note" class="muted"></p>
         </div>
 
         <label>Your Name | آپ کا نام

@@ -7,7 +7,7 @@ const vm = require('node:vm');
 class Element {
   constructor(id = '') {
     this.id = id;
-    this.value = '';
+    this._value = '';
     this.disabled = false;
     this.children = [];
     this.listeners = {};
@@ -23,6 +23,22 @@ class Element {
       remove: (name) => classes.delete(name),
       contains: (name) => classes.has(name),
     };
+  }
+
+  get value() {
+    if (this.id === 'service-select') {
+      return this.children.find((child) => child.selected)?.value || this._value;
+    }
+    return this._value;
+  }
+
+  set value(value) {
+    this._value = value;
+    if (this.id === 'service-select') {
+      this.children.forEach((child) => {
+        child.selected = child.value === value;
+      });
+    }
   }
 
   set innerHTML(value) {
@@ -54,7 +70,7 @@ class Element {
 function loadConciergePage({ reply = 'Assalam-o-Alaikum!' } = {}) {
   const ids = [
     'packages-grid', 'single-services', 'service-select', 'date-input', 'date-label',
-    'employee-select', 'slots-grid', 'booking-form', 'form-error', 'confirmation-box',
+    'employee-select', 'slots-grid', 'availability-note', 'booking-form', 'form-error', 'confirmation-box',
     'confirm-details', 'book-another-btn', 'name-input', 'whatsapp-input', 'submit-btn',
     'chat-log', 'chat-form', 'chat-input', 'chat-send', 'concierge-button',
     'concierge-drawer', 'concierge-backdrop', 'concierge-close', 'hero-ai-link',
@@ -95,7 +111,7 @@ function loadConciergePage({ reply = 'Assalam-o-Alaikum!' } = {}) {
     dispatchEvent(event) { windowListeners[event.type]?.({ detail: event.detail }); },
   };
   const requests = [];
-  const fetch = async (url) => {
+  const fetch = async (url, options) => {
     requests.push(url);
     if (url.endsWith('/functions/v1/salon-assistant')) {
       return { ok: true, json: async () => ({ reply }) };
@@ -103,8 +119,33 @@ function loadConciergePage({ reply = 'Assalam-o-Alaikum!' } = {}) {
     if (url.endsWith('/get_public_employees')) {
       return { ok: true, json: async () => [{ id: 'barber-1', name: 'Ali' }] };
     }
-    if (url.endsWith('/get_public_slot_availability')) {
-      return { ok: true, json: async () => [] };
+    if (url.endsWith('/get_public_service_durations')) {
+      return {
+        ok: true,
+        json: async () => [
+          { service_name: 'CutSense Special', duration_minutes: 45 },
+          { service_name: 'Gold', duration_minutes: 60 },
+          { service_name: 'Hair Cutting', duration_minutes: 30 },
+        ],
+      };
+    }
+    if (url.endsWith('/get_public_booking_options')) {
+      const body = JSON.parse(options.body);
+      return {
+        ok: true,
+        json: async () => Array.from({ length: 32 }, (_, index) => {
+          const minutes = 480 + index * 30;
+          const hour = Math.floor(minutes / 60);
+          const minute = minutes % 60;
+          return {
+            time: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`,
+            available: true,
+            duration_minutes: 60,
+            next_available_date: body.p_date,
+            next_available_time: '08:00:00',
+          };
+        }),
+      };
     }
     throw new Error(`Unexpected request: ${url}`);
   };
