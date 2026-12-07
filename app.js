@@ -187,7 +187,9 @@
   const empSelect = document.getElementById('employee-select');
   const slotsGrid = document.getElementById('slots-grid');
   const availabilityNote = document.getElementById('availability-note');
+  const ANY_BARBER_LABEL = 'Any Available Barber | کوئی بھی دستیاب باربر';
   let selectedTime = null;
+  let baseAvailabilityNote = '';
 
   async function loadEmployees() {
     try {
@@ -201,10 +203,47 @@
     } catch (_) {}
   }
 
+  // The server decides who is free for the full service duration. The page only
+  // renders that result: a busy barber is not selectable for that slot, and when
+  // exactly one barber is free the slot belongs to that barber.
+  function resetBarberOptions() {
+    Array.from(empSelect.options).forEach((option) => {
+      option.disabled = false;
+    });
+  }
+
+  function applyBarberAvailability(freeIds, freeNames) {
+    if (!Array.isArray(freeIds)) return;
+    const free = new Set(freeIds.map(String));
+    const barberOptions = Array.from(empSelect.options).filter((o) => o.value);
+    barberOptions.forEach((option) => {
+      option.disabled = !free.has(String(option.value));
+    });
+    if (free.size === 1) {
+      const only = barberOptions.find((o) => free.has(String(o.value)));
+      if (only) empSelect.value = only.value;
+      const name = (freeNames && freeNames[0]) || (only && only.textContent) || '';
+      availabilityNote.textContent = [
+        baseAvailabilityNote,
+        `Sirf ${name} available hai — wohi barber assign hoga.`,
+      ]
+        .filter(Boolean)
+        .join(' ');
+    } else if (
+      free.size > 1 &&
+      empSelect.value &&
+      !free.has(String(empSelect.value))
+    ) {
+      empSelect.value = '';
+    }
+  }
+
   async function loadSlots() {
     selectedTime = null;
     slotsGrid.innerHTML = '';
     availabilityNote.textContent = '';
+    baseAvailabilityNote = '';
+    resetBarberOptions();
     const services = selectedServiceNames();
     if (!durationCatalogReady || services.length === 0) {
       availabilityNote.textContent = services.length === 0
@@ -242,6 +281,12 @@
       btn.type = 'button';
       btn.className = 'slot-btn';
       btn.textContent = timeLabel(s.time);
+      btn.freeEmployeeIds = Array.isArray(s.free_employee_ids)
+        ? s.free_employee_ids
+        : null;
+      btn.freeEmployeeNames = Array.isArray(s.free_employee_names)
+        ? s.free_employee_names
+        : null;
       // A taken slot and an already-elapsed slot today get the identical
       // disabled appearance (styles.css .slot-btn:disabled).
       const elapsedToday =
@@ -252,15 +297,19 @@
         slotsGrid.querySelectorAll('.slot-btn').forEach((b) => b.classList.remove('selected'));
         btn.classList.add('selected');
         selectedTime = s.time;
+        applyBarberAvailability(btn.freeEmployeeIds, btn.freeEmployeeNames);
       });
       slotsGrid.appendChild(btn);
     });
     const duration = Number(rows && rows[0] && rows[0].duration_minutes);
     const next = (rows || []).find((row) => row.next_available_date && row.next_available_time);
-    availabilityNote.textContent = [
+    baseAvailabilityNote = [
       Number.isFinite(duration) && duration > 0 ? `Selected services: ${duration} min.` : '',
-      next ? `Next available: ${displayDate(next.next_available_date)} ${timeLabel(next.next_available_time)}.` : '',
+      next
+        ? `Next available: ${displayDate(next.next_available_date)} ${timeLabel(next.next_available_time)}${next.next_available_employee_name ? `, ${next.next_available_employee_name}` : ''}.`
+        : '',
     ].filter(Boolean).join(' ');
+    availabilityNote.textContent = baseAvailabilityNote;
   }
 
   serviceSelect.addEventListener('change', loadSlots);
