@@ -324,6 +324,86 @@
   const confirmBox = document.getElementById('confirmation-box');
   const confirmDetails = document.getElementById('confirm-details');
 
+  // Remember the client on their OWN device only: name + WhatsApp are saved in
+  // localStorage after a successful booking and offered back on the next visit.
+  // There is deliberately no server lookup, so a WhatsApp number can never be
+  // resolved to a name from this page.
+  const CLIENT_STORAGE_KEY = 'cutsense_client';
+
+  function getClientStore() {
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage) return localStorage;
+    } catch (error) {
+      // Storage can be blocked (private mode); remember-me then stays off.
+    }
+    return null;
+  }
+
+  function readRememberedClient() {
+    const store = getClientStore();
+    if (!store) return null;
+    try {
+      const raw = store.getItem(CLIENT_STORAGE_KEY);
+      if (!raw) return null;
+      const saved = JSON.parse(raw);
+      const name = typeof saved.name === 'string' ? saved.name.trim() : '';
+      const whatsapp = typeof saved.whatsapp === 'string' ? saved.whatsapp.trim() : '';
+      return name || whatsapp ? { name, whatsapp } : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  const rememberLine = document.getElementById('remember-line');
+  const rememberGreeting = document.getElementById('remember-greeting');
+
+  function applyRememberedClient() {
+    const saved = readRememberedClient();
+    if (!saved) {
+      if (rememberLine) rememberLine.classList.add('hidden');
+      return null;
+    }
+    const nameInput = document.getElementById('name-input');
+    const whatsappInput = document.getElementById('whatsapp-input');
+    if (nameInput && saved.name) nameInput.value = saved.name;
+    if (whatsappInput && saved.whatsapp) whatsappInput.value = saved.whatsapp;
+    if (rememberGreeting) rememberGreeting.textContent = saved.name || 'there';
+    if (rememberLine) rememberLine.classList.remove('hidden');
+    return saved;
+  }
+
+  function saveRememberedClient(name, whatsapp) {
+    const store = getClientStore();
+    if (!store) return;
+    try {
+      store.setItem(CLIENT_STORAGE_KEY, JSON.stringify({ name, whatsapp }));
+    } catch (error) {
+      // Never block a confirmed booking on a storage failure.
+    }
+  }
+
+  const forgetButton = document.getElementById('forget-client');
+  if (forgetButton) {
+    forgetButton.addEventListener('click', () => {
+      const store = getClientStore();
+      if (store) {
+        try {
+          store.removeItem(CLIENT_STORAGE_KEY);
+        } catch (error) {
+          // Nothing to clear if storage is unavailable.
+        }
+      }
+      const nameInput = document.getElementById('name-input');
+      const whatsappInput = document.getElementById('whatsapp-input');
+      if (nameInput) nameInput.value = '';
+      if (whatsappInput) whatsappInput.value = '';
+      if (rememberLine) rememberLine.classList.add('hidden');
+      if (nameInput && typeof nameInput.focus === 'function') nameInput.focus();
+    });
+  }
+
+  applyRememberedClient();
+
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     errorEl.classList.add('hidden');
@@ -378,6 +458,9 @@
       form.classList.add('hidden');
       confirmDetails.textContent = `Ref: ${String(bookingId).slice(0, 8)} • ${services.join(' + ')} • ${displayDate(dateInput.value)} ${selectedTime}`;
       confirmBox.classList.remove('hidden');
+      // Saved only after the server confirmed the booking, so a failed attempt
+      // never leaves remembered data behind.
+      saveRememberedClient(bookingParams.p_name, norm);
     } catch (err) {
       errorEl.textContent = err.message || 'Slot unavailable. Please pick another slot.';
       errorEl.classList.remove('hidden');
@@ -389,6 +472,7 @@
     confirmBox.classList.add('hidden');
     form.classList.remove('hidden');
     form.reset();
+    applyRememberedClient();
     dateInput.value = todayLocalString();
     selectServices([PACKAGES[0].name]);
     if (dateLabel) dateLabel.textContent = displayDate(dateInput.value);

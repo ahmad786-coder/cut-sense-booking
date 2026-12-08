@@ -40,6 +40,23 @@ h2 { margin: 0 0 12px; color: var(--gold); font-size: 1.2rem; }
 h3 { margin: 0 0 8px; color: var(--light-gold); font-size: 1rem; }
 .mt { margin-top: 14px; }
 .muted { color: var(--muted); font-size: 0.9rem; }
+.remember-line {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: -4px 0 0;
+}
+.remember-change {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
 .packages-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 .pkg {
   background: var(--surface);
