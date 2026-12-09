@@ -13,8 +13,8 @@
     <p class="subtitle">Men's Barbershop • Rahim Yar Khan | کٹ سینس سیلون</p>
     <p class="meta">8:00 AM – 12:00 AM Daily • Main Road Shahnawaz Colony, Foji Chowk</p>
     <div class="header-links">
-      <a href="tel:03083051009" class="btn-outline">Call 0308-3051009</a>
-      <a href="https://wa.me/923083051009" target="_blank" rel="noopener" class="btn-gold">WhatsApp</a>
+      <a href="tel:03083051009" class="btn btn-primary">Call 0308-3051009</a>
+      <a href="https://wa.me/923083051009" target="_blank" rel="noopener" class="btn btn-secondary">WhatsApp</a>
     </div>
   </header>
 
@@ -28,7 +28,7 @@
 
     <section class="card" id="booking-section">
       <h2>Book Appointment | اپائنٹمنٹ بک کریں</h2>
-      <a id="hero-ai-link" class="hero-ai-link" href="#concierge-drawer">Jaldi mein hain? AI Assistant se 10 seconds mein slot book karein →</a>
+      <a id="hero-ai-link" class="btn btn-text hero-ai-link-layout" href="#concierge-drawer">Jaldi mein hain? AI Assistant se 10 seconds mein slot book karein →</a>
       <form id="booking-form">
         <label>Service | سروس
           <select id="service-select" required multiple size="6"></select>
@@ -62,43 +62,43 @@
 
         <p id="remember-line" class="muted remember-line hidden">
           Welcome back, <span id="remember-greeting"></span> —
-          <button type="button" id="forget-client" class="remember-change">Not you? Change</button>
+          <button type="button" id="forget-client" class="btn btn-text">Not you? Change</button>
         </p>
 
         <p id="form-error" class="error hidden"></p>
-        <button type="submit" id="submit-btn" class="btn-gold full">Book Now | بک کریں</button>
+        <button type="submit" id="submit-btn" class="btn btn-primary full">Book Now | بک کریں</button>
       </form>
 
       <div id="confirmation-box" class="confirmation hidden">
         <h3>Booking Received! | بکنگ موصول ہو گئی</h3>
         <p id="confirm-details"></p>
         <p class="muted">Owner will confirm — we will contact you on WhatsApp.<br/>اونر کنفرم کرے گا — ہم آپ سے واٹس ایپ پر رابطہ کریں گے۔</p>
-        <button type="button" id="book-another-btn" class="btn-outline full">Book Another | نئی بکنگ</button>
+        <button type="button" id="book-another-btn" class="btn btn-secondary full">Book Another | نئی بکنگ</button>
       </div>
     </section>
 
   </main>
 
-  <button type="button" id="concierge-button" class="concierge-button" aria-controls="concierge-drawer" aria-expanded="false">
+  <button type="button" id="concierge-button" class="btn btn-pill concierge-fab-pos" aria-controls="concierge-drawer" aria-expanded="false">
     ✦ Quick Book with AI
   </button>
   <div id="concierge-backdrop" class="concierge-backdrop hidden"></div>
   <aside id="concierge-drawer" class="concierge-drawer" aria-hidden="true">
     <div class="concierge-header">
       <h2>AI Booking Assistant</h2>
-      <button type="button" id="concierge-close" class="concierge-close" aria-label="Close AI assistant">×</button>
+      <button type="button" id="concierge-close" class="btn btn-text concierge-close-layout" aria-label="Close">×</button>
     </div>
     <div id="chat-log" class="chat-log">
       <p class="muted">Assalam-o-Alaikum! Kya mein aapki booking kar dun? (Services, prices, timings, ya booking poochein)</p>
     </div>
     <div id="quick-actions" class="quick-actions" aria-label="Quick booking questions">
-      <button type="button" class="quick-chip" data-message="Aaj sham 7 baje haircut mil jayega?">Aaj sham 7 baje haircut mil jayega?</button>
-      <button type="button" class="quick-chip" data-message="Groom / Facial packages ke rates kya hain?">Groom / Facial packages ke rates kya hain?</button>
-      <button type="button" class="quick-chip" data-message="Kaun sa barber abhi free hai?">Kaun sa barber abhi free hai?</button>
+      <button type="button" class="btn btn-pill quick-chip-layout" data-message="Aaj sham 7 baje haircut mil jayega?">Aaj sham 7 baje haircut mil jayega?</button>
+      <button type="button" class="btn btn-pill quick-chip-layout" data-message="Groom / Facial packages ke rates kya hain?">Groom / Facial packages ke rates kya hain?</button>
+      <button type="button" class="btn btn-pill quick-chip-layout" data-message="Kaun sa barber abhi free hai?">Kaun sa barber abhi free hai?</button>
     </div>
     <form id="chat-form" class="chat-form">
       <input type="text" id="chat-input" placeholder="Ask or book... / پوچھیں یا بک کریں" required />
-      <button type="submit" id="chat-send" class="btn-gold">Send</button>
+      <button type="submit" id="chat-send" class="btn btn-primary">Send</button>
     </form>
   </aside>
 

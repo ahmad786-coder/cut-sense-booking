@@ -125,7 +125,7 @@
     await sendMessage(msg);
   });
 
-  quickActions?.querySelectorAll('.quick-chip').forEach((chip) => {
+  quickActions?.querySelectorAll('[data-message]').forEach((chip) => {
     chip.addEventListener('click', () => sendMessage(chip.dataset.message || chip.textContent));
   });
 })();

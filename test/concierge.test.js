@@ -54,8 +54,8 @@ class Element {
   setAttribute(name, value) { this.attributes[name] = String(value); }
 
   querySelectorAll(selector) {
-    if (selector === '.slot-btn') return this.children.filter((child) => child.className === 'slot-btn');
-    if (selector === '.quick-chip') return this.children.filter((child) => child.className === 'quick-chip');
+    if (selector === '.btn-slot') return this.children.filter((child) => child.className.includes('btn-slot'));
+    if (selector === '[data-message]') return this.children.filter((child) => Boolean(child.dataset.message));
     return [];
   }
 
@@ -84,7 +84,7 @@ function loadConciergePage({ reply = 'Assalam-o-Alaikum!' } = {}) {
     'Kaun sa barber abhi free hai?',
   ].forEach((text) => {
     const chip = new Element('quick-chip');
-    chip.className = 'quick-chip';
+    chip.className = 'btn btn-pill quick-chip-layout';
     chip.textContent = text;
     chip.dataset.message = text;
     quickActions.appendChild(chip);
@@ -174,7 +174,7 @@ test('(a) floating concierge button renders bottom-right and opens the drawer', 
   const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
   const css = fs.readFileSync(path.resolve(__dirname, '..', 'styles.css'), 'utf8');
   assert.match(html, /id="concierge-button"[^>]*>[\s\S]*Quick Book with AI/);
-  assert.match(css, /\.concierge-button\s*\{[\s\S]*position:\s*fixed;[\s\S]*right:\s*16px;[\s\S]*bottom:\s*16px;/);
+  assert.match(css, /\.concierge-fab-pos\s*\{[\s\S]*position:\s*fixed;[\s\S]*right:\s*16px;[\s\S]*bottom:\s*16px;/);
   const page = loadConciergePage();
   const button = page.elements.get('concierge-button');
   button.listeners.click();
@@ -198,7 +198,7 @@ test('(c) each quick-action chip sends its exact text', async () => {
     'Kaun sa barber abhi free hai?',
   ];
   const quickActions = page.elements.get('quick-actions');
-  const rendered = quickActions.querySelectorAll('.quick-chip');
+  const rendered = quickActions.querySelectorAll('[data-message]');
   assert.equal(rendered.length, 3);
   for (let i = 0; i < rendered.length; i += 1) {
     await rendered[i].listeners.click();
@@ -225,7 +225,7 @@ test('(d) marker fields auto-fill the form, close the drawer, and surface Confir
   assert.equal(page.elements.get('date-input').value, '2026-12-10');
   assert.equal(page.elements.get('submit-btn').scrolledIntoView, true);
   assert.ok(page.elements.get('slots-grid').children.some(
-    (button) => button.className === 'slot-btn' && button.classList.contains('selected'),
+    (button) => button.className === 'btn btn-slot' && button.classList.contains('selected'),
   ));
 });
 

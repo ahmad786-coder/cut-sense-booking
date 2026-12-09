@@ -47,16 +47,6 @@ h3 { margin: 0 0 8px; color: var(--light-gold); font-size: 1rem; }
   align-items: baseline;
   margin: -4px 0 0;
 }
-.remember-change {
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  color: var(--gold);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
 .packages-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 .pkg {
   background: var(--surface);
@@ -86,65 +76,75 @@ select[multiple] option:checked { background: var(--gold); color: #000; }
   gap: 8px;
   margin-top: 6px;
 }
-.slot-btn {
-  padding: 8px 6px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
+.btn {
+  font: inherit;
   cursor: pointer;
-  font-size: 0.82rem;
+  border-radius: 8px;
+  padding: 10px 16px;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
 }
-.slot-btn.selected { background: var(--gold); color: #000; font-weight: 700; border-color: var(--gold); }
-.slot-btn:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
-.btn-gold {
+.btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.btn-primary {
   background: var(--gold);
   color: #000;
   border: none;
-  border-radius: 8px;
-  padding: 10px 16px;
   font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-  display: inline-block;
 }
-.btn-outline {
+.btn-secondary {
   background: transparent;
   color: var(--gold);
   border: 1px solid var(--gold);
-  border-radius: 8px;
-  padding: 10px 16px;
   font-weight: 600;
-  text-decoration: none;
+}
+.btn-pill {
+  background: rgba(10, 10, 10, 0.96);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.btn-slot {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 6px;
+  font-size: 0.82rem;
+}
+.btn-slot.selected { background: var(--gold); color: #000; font-weight: 700; border-color: var(--gold); }
+.btn-slot:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
+.btn-text {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
-  display: inline-block;
 }
 .full { width: 100%; text-align: center; }
 .error { color: var(--error); font-size: 0.9rem; margin: 0; }
 .confirmation { border-top: 1px solid var(--border); padding-top: 12px; }
 .hidden { display: none; }
-.hero-ai-link {
-  display: inline-block;
+.hero-ai-link-layout {
   margin: -4px 0 14px;
   color: var(--muted);
   font-size: 0.78rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
-.concierge-button {
+.concierge-fab-pos {
   position: fixed;
   right: 16px;
   bottom: 16px;
   z-index: 40;
   min-height: 48px;
   padding: 10px 14px;
-  border: 1px solid var(--gold);
-  border-radius: 999px;
-  background: rgba(10, 10, 10, 0.96);
-  color: var(--gold);
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 .concierge-backdrop {
   position: fixed;
@@ -185,15 +185,12 @@ select[multiple] option:checked { background: var(--gold); color: #000; }
   border-bottom: 1px solid var(--border);
 }
 .concierge-header h2 { margin: 0; }
-.concierge-close {
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text);
+.concierge-close-layout {
+  min-width: 44px;
+  min-height: 44px;
   font-size: 1.4rem;
-  cursor: pointer;
+  color: var(--text);
+  text-decoration: none;
 }
 .chat-log {
   min-height: 120px;
@@ -218,23 +215,19 @@ select[multiple] option:checked { background: var(--gold); color: #000; }
   overflow-x: auto;
   padding: 0 12px 10px;
 }
-.quick-chip {
+.quick-chip-layout {
   flex: 0 0 auto;
   max-width: 220px;
   min-height: 44px;
   padding: 7px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--light-gold);
   font-size: 0.78rem;
   text-align: left;
-  cursor: pointer;
+  font-weight: 500;
 }
 @media (max-width: 600px) {
   .container { padding-bottom: 84px; }
   #submit-btn { margin-bottom: 72px; }
-  .concierge-button {
+  .concierge-fab-pos {
     right: 10px;
     bottom: 10px;
     max-width: calc(100vw - 20px);

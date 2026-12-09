@@ -279,7 +279,7 @@
     (rows || []).forEach((s) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'slot-btn';
+      btn.className = 'btn btn-slot';
       btn.textContent = timeLabel(s.time);
       btn.freeEmployeeIds = Array.isArray(s.free_employee_ids)
         ? s.free_employee_ids
@@ -294,7 +294,7 @@
         (minutesOfDay(s.time) ?? 0) <= nowLocalMinutes();
       btn.disabled = s.available !== true || elapsedToday;
       btn.addEventListener('click', () => {
-        slotsGrid.querySelectorAll('.slot-btn').forEach((b) => b.classList.remove('selected'));
+        slotsGrid.querySelectorAll('.btn-slot').forEach((b) => b.classList.remove('selected'));
         btn.classList.add('selected');
         selectedTime = s.time;
         applyBarberAvailability(btn.freeEmployeeIds, btn.freeEmployeeNames);
