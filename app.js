@@ -8,6 +8,8 @@
     { name: 'Platinum', price: 1999, items: ['Hair Cutting', 'Hair Styling', 'Special Khat/Shave', 'Hair Wash', 'Hair Dandruff/Color', 'Face Skin Polish', 'Full Facial'] },
   ];
   const SINGLES = ['Hair Cutting', 'Hair Styling', 'Khat/Shave', 'Hair Shiner', 'Skin Polish', 'Electric Massage', 'Face Massage', 'Facial', 'Cleansing', 'Hair Color'];
+  // Owner's WhatsApp number (cut-sense-booking has no server config for this).
+  const SHOP_WHATSAPP = '923083051009';
   let serviceDurations = new Map();
   let durationCatalogReady = false;
 
@@ -16,6 +18,29 @@
     if (digits.startsWith('0')) digits = digits.slice(1);
     if (digits.length === 10 && digits.startsWith('3')) digits = '92' + digits;
     return digits;
+  }
+
+  // Item 94: free wa.me confirmation back to the shop. No WhatsApp API, no
+  // monthly cost. The client presses the button and their own WhatsApp opens
+  // with the details already typed; they still have to press send.
+  function buildShopConfirmMessage({ name, reference, dateLabel, timeLabel, services, barber }) {
+    const who = (name || 'ji').trim();
+    const ref = reference || '';
+    const barberName = (barber || '').trim() || 'Any available barber';
+    return [
+      `Assalam-o-Alaikum ${who}! Cut Sense Salon par aap ki booking confirm hai.`,
+      `Ref: ${ref}`,
+      `Service: ${services.join(' + ')}`,
+      `Barber: ${barberName}`,
+      `Date: ${dateLabel}`,
+      `Time: ${timeLabel}`,
+      'Baray meharbani 10 minute pehle tashreef layein. 10 minute late hone par slot cancel ho sakta hai.',
+      'Shukriya!',
+    ].join('\n');
+  }
+
+  function buildShopWhatsAppLink(message) {
+    return `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(message)}`;
   }
 
   function generateDailySlots() {
@@ -357,6 +382,7 @@
   const errorEl = document.getElementById('form-error');
   const confirmBox = document.getElementById('confirmation-box');
   const confirmDetails = document.getElementById('confirm-details');
+  const confirmWhatsAppBtn = document.getElementById('confirm-whatsapp-btn');
 
   // Remember the client on their OWN device only: name + WhatsApp are saved in
   // localStorage after a successful booking and offered back on the next visit.
@@ -489,8 +515,45 @@
           ? { ...bookingParams, p_service: services[0] }
           : { ...bookingParams, p_services: services },
       );
+
+      // Item 94: optional marketing consent, saved only if the box was ticked.
+      // Best-effort: a consent failure never fails a confirmed booking.
+      const optInEl = document.getElementById('whatsapp-optin');
+      if (optInEl && optInEl.checked) {
+        try {
+          await rpc('set_public_whatsapp_consent', {
+            p_shop_id: cfg.shopId,
+            p_whatsapp: norm,
+            p_opt_in: true,
+          });
+        } catch (consentError) {
+          // Ignore; the booking itself already succeeded.
+        }
+      }
+
+      const ref = String(bookingId).slice(0, 8);
+      const dateLabel = displayDate(dateInput.value);
+      const timeLabel = selectedTime.slice(0, 5);
       form.classList.add('hidden');
-      confirmDetails.textContent = `Ref: ${String(bookingId).slice(0, 8)} • ${services.join(' + ')} • ${displayDate(dateInput.value)} ${selectedTime}`;
+      confirmDetails.textContent = `Ref: ${ref} • ${services.join(' + ')} • ${dateLabel} ${selectedTime}`;
+      if (confirmWhatsAppBtn) {
+        const selectedBarberOption = Array.from(empSelect.options).find(
+          (option) => option.value === empSelect.value,
+        );
+        const barberName = empSelect.value
+          ? (selectedBarberOption ? selectedBarberOption.textContent : '')
+          : 'Any available barber';
+        const message = buildShopConfirmMessage({
+          name: bookingParams.p_name,
+          reference: ref,
+          dateLabel,
+          timeLabel,
+          services,
+          barber: barberName,
+        });
+        confirmWhatsAppBtn.href = buildShopWhatsAppLink(message);
+        confirmWhatsAppBtn.classList.remove('hidden');
+      }
       confirmBox.classList.remove('hidden');
       // Saved only after the server confirmed the booking, so a failed attempt
       // never leaves remembered data behind.
@@ -504,6 +567,10 @@
 
   document.getElementById('book-another-btn').addEventListener('click', () => {
     confirmBox.classList.add('hidden');
+    if (confirmWhatsAppBtn) {
+      confirmWhatsAppBtn.classList.add('hidden');
+      confirmWhatsAppBtn.removeAttribute('href');
+    }
     form.classList.remove('hidden');
     form.reset();
     applyRememberedClient();
