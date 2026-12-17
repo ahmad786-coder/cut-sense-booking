@@ -190,6 +190,33 @@
   const ANY_BARBER_LABEL = 'Any Available Barber | کوئی بھی دستیاب باربر';
   let selectedTime = null;
   let baseAvailabilityNote = '';
+  // Item 92: the server policy drives who takes bookings and whether pilot
+  // mode is on. Read best-effort so older mocks/tests without the RPC still work.
+  let bookingPolicy = null;
+  let bookingPolicyLoaded = false;
+  const PILOT_NOTE =
+    'Pilot mode: booking link is for the owner\'s regulars only (not public or Google listed).';
+
+  async function loadBookingPolicy() {
+    try {
+      const rows = await rpc('get_booking_policy', { p_shop_id: cfg.shopId });
+      const row = Array.isArray(rows) ? rows[0] : rows;
+      if (!row || typeof row !== 'object') return;
+      bookingPolicy = row;
+      bookingPolicyLoaded = true;
+      if (row.bookings_enabled === false) {
+        const form = document.getElementById('booking-form');
+        if (form) form.classList.add('hidden');
+        const note = document.getElementById('availability-note');
+        if (note) note.textContent = 'Online booking is closed right now. Please call the salon.';
+      } else if (row.pilot_mode === true) {
+        const note = document.getElementById('availability-note');
+        if (note && !note.textContent.trim()) note.textContent = PILOT_NOTE;
+      }
+    } catch (_) {
+      // Policy unavailable: the server still enforces every booking rule.
+    }
+  }
 
   async function loadEmployees() {
     try {
@@ -244,6 +271,12 @@
     availabilityNote.textContent = '';
     baseAvailabilityNote = '';
     resetBarberOptions();
+    if (bookingPolicy && bookingPolicy.bookings_enabled === false) {
+      availabilityNote.textContent = 'Online booking is closed right now. Please call the salon.';
+      const bookingForm = document.getElementById('booking-form');
+      if (bookingForm) bookingForm.classList.add('hidden');
+      return;
+    }
     const services = selectedServiceNames();
     if (!durationCatalogReady || services.length === 0) {
       availabilityNote.textContent = services.length === 0
@@ -304,6 +337,7 @@
     const duration = Number(rows && rows[0] && rows[0].duration_minutes);
     const next = (rows || []).find((row) => row.next_available_date && row.next_available_time);
     baseAvailabilityNote = [
+      bookingPolicy && bookingPolicy.pilot_mode === true ? PILOT_NOTE : '',
       Number.isFinite(duration) && duration > 0 ? `Selected services: ${duration} min.` : '',
       next
         ? `Next available: ${displayDate(next.next_available_date)} ${timeLabel(next.next_available_time)}${next.next_available_employee_name ? `, ${next.next_available_employee_name}` : ''}.`
@@ -530,5 +564,6 @@
   }
 
   loadEmployees();
+  loadBookingPolicy();
   loadServiceDurations();
 })();

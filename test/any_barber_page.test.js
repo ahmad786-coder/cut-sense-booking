@@ -110,7 +110,7 @@ const BARBERS = [
   { id: 'barber-kashi', name: 'Kashi' },
 ];
 
-function loadPage({ freeByTime = {}, next = null }) {
+function loadPage({ freeByTime = {}, next = null, policy = null }) {
   const nowRef = PKT_2000_3DEC;
   const ids = [
     'packages-grid',
@@ -140,6 +140,10 @@ function loadPage({ freeByTime = {}, next = null }) {
     requests.push({ url, body: options && options.body ? JSON.parse(options.body) : null });
     if (url.endsWith('/get_public_employees')) {
       return { ok: true, json: async () => BARBERS };
+    }
+    if (url.endsWith('/get_booking_policy')) {
+      if (!policy) throw new Error('No policy configured in this test');
+      return { ok: true, json: async () => [policy] };
     }
     if (url.endsWith('/get_public_service_durations')) {
       return {
@@ -332,4 +336,48 @@ test('(e) Any barber sends a null employee id so the server keeps the pool', asy
   const createRequest = page.requests.find((r) => r.url.endsWith('/create_public_booking'));
   assert.ok(createRequest, 'the page created the booking');
   assert.equal(createRequest.body.p_employee_id, null);
+});
+
+test('(f) pilot mode: the page shows the regulars-only note', async () => {
+  const page = loadPage({
+    policy: {
+      shop_id: 'test-shop',
+      bookings_enabled: true,
+      booking_barber_ids: ['barber-ali'],
+      bookings_per_hour: 1,
+      pilot_mode: true,
+      late_cancel_minutes: 10,
+      hold_chair: true,
+    },
+  });
+  await page.flush();
+  await pickFutureDate(page);
+
+  assert.match(
+    page.elements.get('availability-note').textContent,
+    /Pilot mode: booking link is for the owner's regulars only/,
+  );
+  assert.equal(page.elements.get('booking-form').classList.contains('hidden'), false);
+});
+
+test('(g) bookings disabled: the form is hidden and the note says closed', async () => {
+  const page = loadPage({
+    policy: {
+      shop_id: 'test-shop',
+      bookings_enabled: false,
+      booking_barber_ids: [],
+      bookings_per_hour: 1,
+      pilot_mode: true,
+      late_cancel_minutes: 10,
+      hold_chair: true,
+    },
+  });
+  await page.flush();
+  await pickFutureDate(page);
+
+  assert.equal(page.elements.get('booking-form').classList.contains('hidden'), true);
+  assert.match(
+    page.elements.get('availability-note').textContent,
+    /Online booking is closed right now/,
+  );
 });
