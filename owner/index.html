@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Cut Sense Salon — Owner Web Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./owner.css" />
+  </head>
+  <body>
+    <!-- LOGIN GATE -->
+    <main id="login-view" class="login-shell">
+      <section class="login-card">
+        <div class="login-brand">
+          <img src="../logo_gold.png" alt="Cut Sense Salon logo" />
+          <h1 class="brand-title">CUT SENSE SALON</h1>
+          <p>Owner Web Dashboard — Laptop &amp; Tablet</p>
+        </div>
+
+        <div id="login-error" class="error-pill hidden" role="alert"></div>
+
+        <form id="login-form">
+          <div class="field">
+            <label for="login-email">Owner Email</label>
+            <input
+              id="login-email"
+              class="input"
+              type="email"
+              autocomplete="email"
+              placeholder="owner@cutsense.pk"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input
+              id="login-password"
+              class="input"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter app password"
+              required
+            />
+          </div>
+          <button id="login-submit" class="btn-gold full" type="submit">
+            Sign In as Owner
+          </button>
+        </form>
+        <p style="margin: 14px 0 0; font-size: 0.8rem; color: var(--muted); text-align: center;">
+          Sirf Shop Owner aur Co-Owner login kar sakte hain. Employee/Client access blocked hai.
+        </p>
+      </section>
+    </main>
+
+    <!-- DASHBOARD SHELL -->
+    <div id="app-shell" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <img src="../logo_gold.png" alt="Cut Sense Salon" />
+          <div>
+            <div class="brand-title" style="font-size: 0.98rem;">CUT SENSE</div>
+            <div style="font-size: 0.74rem; color: var(--muted);">Owner Console</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Dashboard sections">
+          <button class="nav-item active" data-tab="dashboard" type="button">Dashboard</button>
+          <button class="nav-item" data-tab="reports" type="button">Reports &amp; CSV</button>
+          <button class="nav-item" data-tab="clients" type="button">Clients</button>
+          <button class="nav-item" data-tab="employees" type="button">Employees &amp; Attendance</button>
+          <button class="nav-item" data-tab="stock" type="button">Stock &amp; Consumables</button>
+          <button class="nav-item" data-tab="bookings" type="button">Bookings &amp; Queue</button>
+          <button class="nav-item" data-tab="settings" type="button">Settings</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="owner-badge">
+            <strong id="owner-name">Owner</strong>
+            <span id="owner-email"></span>
+          </div>
+          <div class="badge badge-gold" style="align-self: flex-start;">
+            View + Settings Only
+          </div>
+          <button id="logout-btn" class="btn-outline" type="button">Sign Out</button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div>
+            <h2 id="page-title" class="brand-title">Dashboard</h2>
+            <div id="page-subtitle" style="font-size: 0.85rem; color: var(--muted);"></div>
+          </div>
+          <div class="topbar-actions">
+            <span id="sync-status" class="badge badge-muted">Synced</span>
+            <button id="refresh-btn" class="btn-outline" type="button">Refresh Data</button>
+          </div>
+        </header>
+
+        <div id="global-error" class="error-pill hidden" role="alert"></div>
+
+        <section id="tab-dashboard" class="tab-panel"></section>
+        <section id="tab-reports" class="tab-panel hidden"></section>
+        <section id="tab-clients" class="tab-panel hidden"></section>
+        <section id="tab-employees" class="tab-panel hidden"></section>
+        <section id="tab-stock" class="tab-panel hidden"></section>
+        <section id="tab-bookings" class="tab-panel hidden"></section>
+        <section id="tab-settings" class="tab-panel hidden"></section>
+      </main>
+    </div>
+
+    <script src="../config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script src="./logic.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
