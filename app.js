@@ -8,8 +8,27 @@
     { name: 'Platinum', price: 1999, items: ['Hair Cutting', 'Hair Styling', 'Special Khat/Shave', 'Hair Wash', 'Hair Dandruff/Color', 'Face Skin Polish', 'Full Facial'] },
   ];
   const SINGLES = ['Hair Cutting', 'Hair Styling', 'Khat/Shave', 'Hair Shiner', 'Skin Polish', 'Electric Massage', 'Face Massage', 'Facial', 'Cleansing', 'Hair Color'];
-  // Owner's WhatsApp number (cut-sense-booking has no server config for this).
-  const SHOP_WHATSAPP = '923083051009';
+  const SHOP_WHATSAPP =
+    (cfg && cfg.salon && cfg.salon.phoneE164) || '923083051009';
+  if (cfg && cfg.salon && typeof document.getElementById === 'function') {
+    const sName = document.getElementById('salon-name');
+    const sSub = document.getElementById('salon-subtitle');
+    const sMeta = document.getElementById('salon-meta');
+    const sCall = document.getElementById('salon-call-link');
+    const sWa = document.getElementById('salon-whatsapp-link');
+    if (sName && cfg.salon.name) sName.textContent = cfg.salon.name;
+    if (sSub && cfg.salon.tagline) sSub.textContent = cfg.salon.tagline;
+    if (sMeta && cfg.salon.hours && cfg.salon.shortAddress) {
+      sMeta.textContent = `${cfg.salon.hours} • ${cfg.salon.shortAddress}`;
+    }
+    if (sCall && cfg.salon.phoneDisplay) {
+      sCall.textContent = `Call ${cfg.salon.phoneDisplay}`;
+      sCall.href = `tel:${cfg.salon.phoneDisplay.replace(/\D+/g, '')}`;
+    }
+    if (sWa && cfg.salon.phoneE164) {
+      sWa.href = `https://wa.me/${cfg.salon.phoneE164}`;
+    }
+  }
   let serviceDurations = new Map();
   let durationCatalogReady = false;
 

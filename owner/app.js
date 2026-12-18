@@ -46,6 +46,11 @@
   const globalError = document.getElementById('global-error');
   const ownerNameEl = document.getElementById('owner-name');
   const ownerEmailEl = document.getElementById('owner-email');
+  const ownerSalonMetaEl = document.getElementById('owner-salon-meta');
+  if (ownerSalonMetaEl && cfg && cfg.salon) {
+    ownerSalonMetaEl.textContent =
+      `${cfg.salon.name} • ${cfg.salon.hours} • ${cfg.salon.phoneDisplay}`;
+  }
   const pageTitleEl = document.getElementById('page-title');
   const pageSubtitleEl = document.getElementById('page-subtitle');
   const syncStatusEl = document.getElementById('sync-status');
