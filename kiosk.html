@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cut Sense Salon — Self Check-In Kiosk</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: #0A0A0A; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; margin: 0; }
+    .kiosk-wrap { max-width: 720px; margin: 0 auto; padding: 20px; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
+    .kiosk-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2B2B2B; padding-bottom: 14px; }
+    .kiosk-brand { display: flex; align-items: center; gap: 12px; }
+    .kiosk-brand img { height: 48px; }
+    .kiosk-title { color: #D4AF37; font-size: 1.4rem; font-weight: 800; margin: 0; }
+    .kiosk-card { background: #16181D; border: 1px solid #2B2B2B; border-radius: 16px; padding: 24px; margin: 20px 0; }
+    .kiosk-input { width: 100%; box-sizing: border-box; font-size: 1.8rem; padding: 16px; border-radius: 12px; border: 1px solid #D4AF37; background: #0A0A0A; color: #FFFFFF; text-align: center; letter-spacing: 2px; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+    .key-btn { min-height: 60px; font-size: 1.4rem; font-weight: 700; border-radius: 12px; border: 1px solid #2B2B2B; background: #1A1B1F; color: #FFFFFF; cursor: pointer; }
+    .btn-gold-lg { width: 100%; min-height: 64px; font-size: 1.25rem; font-weight: 800; border-radius: 14px; border: none; background: #D4AF37; color: #000000; cursor: pointer; }
+    .btn-outline-lg { min-height: 54px; padding: 0 20px; font-size: 1rem; font-weight: 700; border-radius: 12px; border: 1px solid #D4AF37; background: transparent; color: #D4AF37; cursor: pointer; }
+    .token-big { font-size: 4.5rem; font-weight: 900; color: #D4AF37; text-align: center; margin: 12px 0; }
+    .member-pill { display: inline-block; background: rgba(212,175,55,0.16); color: #F5E6B3; border: 1px solid #D4AF37; border-radius: 999px; padding: 6px 14px; font-weight: 700; margin-bottom: 14px; }
+    .wifi-modal { position: fixed; inset: 0; background: rgba(10,10,10,0.96); display: flex; align-items: center; justify-content: center; z-index: 99; padding: 20px; }
+    .wifi-card { background: #16181D; border: 2px solid #D4AF37; border-radius: 20px; padding: 28px; text-align: center; max-width: 420px; width: 100%; }
+    .wifi-qr-box { background: #FFFFFF; padding: 14px; border-radius: 12px; display: inline-block; margin: 16px 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="kiosk-wrap">
+    <header class="kiosk-header">
+      <div class="kiosk-brand">
+        <img src="logo_gold.png" alt="Cut Sense Salon" />
+        <div>
+          <h1 class="kiosk-title">CUT SENSE SALON</h1>
+          <div style="color:#AEB6C2;font-size:0.9rem;">Self Check-In Kiosk</div>
+        </div>
+      </div>
+      <button id="kiosk-wifi-btn" class="btn-outline-lg" type="button">Shop WiFi</button>
+    </header>
+
+    <main>
+      <section id="step-lookup" class="kiosk-card">
+        <h2 style="margin-top:0;color:#F5E6B3;">Apna WhatsApp Number Likhein</h2>
+        <input id="kiosk-phone" class="kiosk-input" type="tel" inputmode="numeric" placeholder="0308 3051009" />
+        <div class="keypad">
+          <button class="key-btn" type="button" data-key="1">1</button>
+          <button class="key-btn" type="button" data-key="2">2</button>
+          <button class="key-btn" type="button" data-key="3">3</button>
+          <button class="key-btn" type="button" data-key="4">4</button>
+          <button class="key-btn" type="button" data-key="5">5</button>
+          <button class="key-btn" type="button" data-key="6">6</button>
+          <button class="key-btn" type="button" data-key="7">7</button>
+          <button class="key-btn" type="button" data-key="8">8</button>
+          <button class="key-btn" type="button" data-key="9">9</button>
+          <button class="key-btn" type="button" data-key="clear">Saaf</button>
+          <button class="key-btn" type="button" data-key="0">0</button>
+          <button class="key-btn" type="button" data-key="back">⌫</button>
+        </div>
+        <p id="kiosk-status" class="hidden" style="color:#F5E6C8;text-align:center;font-weight:600;"></p>
+        <button id="kiosk-lookup-btn" class="btn-gold-lg" type="button">Aagay Barhein</button>
+      </section>
+
+      <section id="step-confirm" class="kiosk-card hidden">
+        <h2 id="kiosk-client-name" style="margin-top:0;color:#D4AF37;font-size:1.8rem;"></h2>
+        <div id="kiosk-membership-badge" class="member-pill hidden"></div>
+        <label for="kiosk-service" style="display:block;margin-bottom:8px;color:#AEB6C2;">Aaj ki Service</label>
+        <select id="kiosk-service" class="kiosk-input" style="font-size:1.1rem;text-align:left;margin-bottom:18px;"></select>
+        <button id="kiosk-issue-btn" class="btn-gold-lg" type="button">Token Lein</button>
+        <div style="margin-top:12px;text-align:center;">
+          <button id="kiosk-back-btn" class="btn-outline-lg" type="button">Wapas</button>
+        </div>
+      </section>
+
+      <section id="step-token" class="kiosk-card hidden" style="text-align:center;">
+        <div style="color:#AEB6C2;font-size:1rem;">Aaj Ka Token</div>
+        <div id="kiosk-token-number" class="token-big">T-01</div>
+        <div id="kiosk-token-client" style="font-size:1.4rem;font-weight:700;"></div>
+        <div id="kiosk-token-service" style="color:#F5E6B3;margin:6px 0 14px;"></div>
+        <p id="kiosk-token-note" style="color:#AEB6C2;"></p>
+        <button id="kiosk-done-btn" class="btn-gold-lg" type="button">Done</button>
+      </section>
+    </main>
+
+    <footer style="text-align:center;color:#AEB6C2;font-size:0.85rem;">
+      30 second baad screen khud saaf ho jaye gi.
+    </footer>
+  </div>
+
+  <div id="wifi-modal" class="wifi-modal hidden">
+    <div class="wifi-card">
+      <h2 style="margin-top:0;color:#D4AF37;">CUT SENSE SALON WiFi</h2>
+      <div id="wifi-ssid-label" style="color:#F5E6B3;font-weight:700;font-size:1.1rem;"></div>
+      <div id="wifi-qr-box" class="wifi-qr-box"></div>
+      <div style="color:#AEB6C2;font-size:0.9rem;margin-bottom:16px;">Camera se QR scan karein (30s mein khud band hoga)</div>
+      <button id="wifi-close-btn" class="btn-gold-lg" type="button">Band Karein</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="config.js"></script>
+  <script src="kiosk-logic.js"></script>
+  <script src="kiosk.js"></script>
+</body>
+</html>
