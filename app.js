@@ -507,7 +507,7 @@
       (chosenDate === todayStr && chosenMinutes <= nowLocalMinutes())
     ) {
       errorEl.textContent =
-        'Guzri hui tareekh / waqt pe booking nahi ho sakti — aaj ya aane wali tareekh chunein';
+        'Guzri hui tareekh / waqt pe booking nahi ho sakti - aaj ya aane wali tareekh chunein';
       errorEl.classList.remove('hidden');
       loadSlots();
       return;
@@ -522,7 +522,11 @@
     try {
       const bookingParams = {
         p_shop_id: cfg.shopId,
-        p_name: document.getElementById('name-input').value.trim(),
+        p_name: document
+          .getElementById('name-input')
+          .value.normalize('NFC')
+          .replace(/\s+/g, ' ')
+          .trim(),
         p_whatsapp: norm,
         p_date: dateInput.value,
         p_time: selectedTime,

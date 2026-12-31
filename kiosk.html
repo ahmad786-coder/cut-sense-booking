@@ -19,12 +19,13 @@
     .kiosk-brand img { height: 48px; }
     .kiosk-title { color: #D4AF37; font-family: 'Cinzel', Georgia, serif; font-size: 1.4rem; font-weight: 700; letter-spacing: 0.06em; margin: 0; }
     .kiosk-card { background: #16181D; border: 1px solid #2B2B2B; border-radius: 16px; padding: 24px; margin: 20px 0; }
-    .kiosk-input { width: 100%; box-sizing: border-box; font-size: 1.8rem; padding: 16px; border-radius: 12px; border: 1px solid #D4AF37; background: #0A0A0A; color: #FFFFFF; text-align: center; letter-spacing: 2px; }
+    .kiosk-input { width: 100%; box-sizing: border-box; font-size: 1.8rem; padding: 16px; border-radius: 12px; border: 1px solid #D4AF37; background: #0A0A0A; color: #FFFFFF; text-align: center; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
     .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
-    .key-btn { min-height: 60px; font-size: 1.4rem; font-weight: 700; border-radius: 12px; border: 1px solid #2B2B2B; background: #1A1B1F; color: #FFFFFF; cursor: pointer; }
-    .btn-gold-lg { width: 100%; min-height: 64px; font-size: 1.25rem; font-weight: 800; border-radius: 14px; border: none; background: #D4AF37; color: #000000; cursor: pointer; }
-    .btn-outline-lg { min-height: 54px; padding: 0 20px; font-size: 1rem; font-weight: 700; border-radius: 12px; border: 1px solid #D4AF37; background: transparent; color: #D4AF37; cursor: pointer; }
-    .token-big { font-size: 4.5rem; font-weight: 900; color: #D4AF37; text-align: center; margin: 12px 0; }
+    .key-btn { min-height: 60px; font-size: 1.4rem; font-weight: 700; border-radius: 12px; border: 1px solid #2B2B2B; background: #1A1B1F; color: #FFFFFF; cursor: pointer; font-variant-numeric: tabular-nums; transition: transform 80ms ease; }
+    .key-btn:active, .btn-gold-lg:active, .btn-outline-lg:active { transform: scale(0.97); }
+    .btn-gold-lg { width: 100%; min-height: 64px; font-size: 1.25rem; font-weight: 800; border-radius: 14px; border: none; background: #D4AF37; color: #000000; cursor: pointer; transition: transform 80ms ease; }
+    .btn-outline-lg { min-height: 54px; padding: 0 20px; font-size: 1rem; font-weight: 700; border-radius: 12px; border: 1px solid #D4AF37; background: transparent; color: #D4AF37; cursor: pointer; transition: transform 80ms ease; }
+    .token-big { font-size: 4.5rem; font-weight: 900; color: #D4AF37; text-align: center; margin: 12px 0; font-variant-numeric: tabular-nums; }
     .member-pill { display: inline-block; background: rgba(212,175,55,0.16); color: #F5E6B3; border: 1px solid #D4AF37; border-radius: 999px; padding: 6px 14px; font-weight: 700; margin-bottom: 14px; }
     .wifi-modal { position: fixed; inset: 0; background: rgba(10,10,10,0.96); display: flex; align-items: center; justify-content: center; z-index: 99; padding: 20px; }
     .wifi-card { background: #16181D; border: 2px solid #D4AF37; border-radius: 20px; padding: 28px; text-align: center; max-width: 420px; width: 100%; }

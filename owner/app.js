@@ -301,6 +301,7 @@
       };
 
       const nowTime = new Date().toLocaleTimeString('en-PK', {
+        timeZone: 'Asia/Karachi',
         hour: '2-digit',
         minute: '2-digit',
       });
@@ -681,8 +682,8 @@
                   const attBadge = !ws
                     ? '<span class="badge badge-muted">Not clocked in</span>'
                     : ws.clock_out
-                      ? `<span class="badge badge-gold">Out ${new Date(ws.clock_out).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>`
-                      : `<span class="badge badge-green">In ${new Date(ws.clock_in).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>`;
+                      ? `<span class="badge badge-gold">Out ${new Date(ws.clock_out).toLocaleTimeString('en-PK', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit' })}</span>`
+                      : `<span class="badge badge-green">In ${new Date(ws.clock_in).toLocaleTimeString('en-PK', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit' })}</span>`;
                   const payLabel =
                     e.pay_mode === 'salary'
                       ? `Salary ${L.formatPkr(e.monthly_salary_rs)}`
@@ -914,7 +915,7 @@
 
       <!-- Booking Fairness Settings -->
       <div class="card">
-        <h3 class="section-title">Booking Fairness Policy (Item 92 — Toggle-First)</h3>
+        <h3 class="section-title">Booking Fairness Policy (Item 92 | Toggle-First)</h3>
         <div class="switch-row">
           <div><strong>Online Bookings Enabled</strong><br><small style="color:var(--muted);">Band ho to booking page closed notice dikhata hai</small></div>
           <input id="bp-enabled" class="switch-input" type="checkbox" ${bp.bookings_enabled !== false ? 'checked' : ''} />

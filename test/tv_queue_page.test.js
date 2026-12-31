@@ -157,5 +157,5 @@ test('tv.html voice announcement speaks once per token+chair when sound enabled 
 
   const offlineEnv = createTvEnvironment({ failFetch: true });
   await new Promise((r) => setTimeout(r, 10));
-  assert.equal(offlineEnv.elements['last-updated'].textContent, 'Offline — retrying...');
+  assert.equal(offlineEnv.elements['last-updated'].textContent, 'Offline - retrying...');
 });

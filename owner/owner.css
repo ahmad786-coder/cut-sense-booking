@@ -133,7 +133,7 @@ body {
 }
 
 .btn-gold:active {
-  transform: scale(0.99);
+  transform: scale(0.97);
 }
 
 .btn-gold:disabled {
@@ -332,6 +332,7 @@ body {
   font-size: 1.6rem;
   font-weight: 800;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .kpi-value.gold {
