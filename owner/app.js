@@ -717,8 +717,8 @@
                         (lr) => `
                       <tr>
                         <td>${esc(empNameMap.get(lr.employee_id) || 'Staff')}</td>
-                        <td>${esc(lr.start_date)}</td>
-                        <td>${esc(lr.end_date)}</td>
+                        <td>${esc(lr.from_date)}</td>
+                        <td>${esc(lr.to_date)}</td>
                         <td>${esc(lr.reason || '—')}</td>
                         <td><span class="badge ${lr.status === 'approved' ? 'badge-green' : lr.status === 'rejected' ? 'badge-red' : 'badge-gold'}">${esc(lr.status)}</span></td>
                       </tr>`,

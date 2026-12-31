@@ -20,6 +20,7 @@
   function openConcierge(event) {
     if (event) event.preventDefault();
     conciergeDrawer?.classList.add('open');
+    conciergeDrawer?.removeAttribute?.('inert');
     conciergeDrawer?.setAttribute('aria-hidden', 'false');
     conciergeBackdrop?.classList.remove('hidden');
     conciergeButton?.setAttribute('aria-expanded', 'true');
@@ -27,6 +28,7 @@
 
   function closeConcierge() {
     conciergeDrawer?.classList.remove('open');
+    conciergeDrawer?.setAttribute?.('inert', '');
     conciergeDrawer?.setAttribute('aria-hidden', 'true');
     conciergeBackdrop?.classList.add('hidden');
     conciergeButton?.setAttribute('aria-expanded', 'false');

@@ -44,7 +44,7 @@ body {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: radial-gradient(circle at top center, rgba(212, 175, 55, 0.16), var(--bg) 55%);
+  background: var(--bg);
 }
 
 .login-card {
@@ -120,7 +120,7 @@ body {
   padding: 12px 22px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--light-gold), var(--gold) 60%, #b58d22);
+  background: var(--gold);
   color: var(--on-gold);
   font-weight: 700;
   font-size: 0.95rem;

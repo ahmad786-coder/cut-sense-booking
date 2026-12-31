@@ -2,16 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cut Sense Salon — Self Check-In Kiosk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="styles.css" />
   <style>
-    body { background: #0A0A0A; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; margin: 0; }
+    body { background: #0A0A0A; color: #FFFFFF; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; margin: 0; }
     .kiosk-wrap { max-width: 720px; margin: 0 auto; padding: 20px; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
     .kiosk-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2B2B2B; padding-bottom: 14px; }
     .kiosk-brand { display: flex; align-items: center; gap: 12px; }
     .kiosk-brand img { height: 48px; }
-    .kiosk-title { color: #D4AF37; font-size: 1.4rem; font-weight: 800; margin: 0; }
+    .kiosk-title { color: #D4AF37; font-family: 'Cinzel', Georgia, serif; font-size: 1.4rem; font-weight: 700; letter-spacing: 0.06em; margin: 0; }
     .kiosk-card { background: #16181D; border: 1px solid #2B2B2B; border-radius: 16px; padding: 24px; margin: 20px 0; }
     .kiosk-input { width: 100%; box-sizing: border-box; font-size: 1.8rem; padding: 16px; border-radius: 12px; border: 1px solid #D4AF37; background: #0A0A0A; color: #FFFFFF; text-align: center; letter-spacing: 2px; }
     .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
@@ -55,7 +61,7 @@
           <button class="key-btn" type="button" data-key="9">9</button>
           <button class="key-btn" type="button" data-key="clear">Saaf</button>
           <button class="key-btn" type="button" data-key="0">0</button>
-          <button class="key-btn" type="button" data-key="back">⌫</button>
+          <button class="key-btn" type="button" data-key="back" aria-label="Backspace"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>
         </div>
         <p id="kiosk-status" class="hidden" style="color:#F5E6C8;text-align:center;font-weight:600;"></p>
         <button id="kiosk-lookup-btn" class="btn-gold-lg" type="button">Aagay Barhein</button>

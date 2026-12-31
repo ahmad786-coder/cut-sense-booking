@@ -17,6 +17,12 @@
   <meta property="og:site_name" content="Cut Sense Salon" />
   <meta property="og:image" content="logo_gold.png" />
   <meta property="og:locale" content="en_PK" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -100,10 +106,10 @@
   </main>
 
   <button type="button" id="concierge-button" class="btn btn-pill concierge-fab-pos" aria-controls="concierge-drawer" aria-expanded="false">
-    ✦ Quick Book with AI
+    Quick Book with AI
   </button>
   <div id="concierge-backdrop" class="concierge-backdrop hidden"></div>
-  <aside id="concierge-drawer" class="concierge-drawer" aria-hidden="true">
+  <aside id="concierge-drawer" class="concierge-drawer" aria-hidden="true" inert>
     <div class="concierge-header">
       <h2>AI Booking Assistant</h2>
       <button type="button" id="concierge-close" class="btn btn-text concierge-close-layout" aria-label="Close">×</button>
