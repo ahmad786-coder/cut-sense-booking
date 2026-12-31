@@ -35,6 +35,7 @@
           ? rpcResult.membership_days_left
           : null,
       todayToken: rpcResult.today_token ? String(rpcResult.today_token) : null,
+      wifiClaimCode: rpcResult.wifi_claim_code ? String(rpcResult.wifi_claim_code) : null,
     };
   }
 

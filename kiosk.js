@@ -32,6 +32,7 @@
   const wifiCloseBtn = document.getElementById('wifi-close-btn');
 
   let currentPhone = '';
+  let currentWifiClaim = '';
 
   const screenAutoClear = L.createAutoClearController(resetToStart, AUTO_CLEAR_MS);
   const wifiAutoClear = L.createAutoClearController(closeWifiModal, AUTO_CLEAR_MS);
@@ -47,7 +48,9 @@
       body: JSON.stringify(body),
     });
     if (!res.ok) {
-      throw new Error(`RPC ${fnName} failed: ${res.status}`);
+      const err = new Error(`RPC ${fnName} failed: ${res.status}`);
+      err.status = res.status;
+      throw err;
     }
     return res.json();
   }
@@ -61,6 +64,7 @@
   function resetToStart() {
     screenAutoClear.cancel();
     currentPhone = '';
+    currentWifiClaim = '';
     phoneInput.value = '';
     statusMsg.textContent = '';
     statusMsg.classList.add('hidden');
@@ -131,6 +135,7 @@
           clientName: state.clientName,
           service: state.lastService,
           alreadyIssued: true,
+          wifiClaimCode: state.wifiClaimCode || '',
         });
         return;
       }
@@ -138,14 +143,19 @@
       populateServices(state.lastService);
       showStep('confirm');
       screenAutoClear.schedule();
-    } catch (_) {
-      showStatus('Rabta nahi ho saka. Dobara koshish karein.');
+    } catch (err) {
+      if (err && err.status === 429) {
+        showStatus('Bohat zyada koshishain — thori der baad dobara koshish karein.');
+      } else {
+        showStatus('Rabta nahi ho saka. Dobara koshish karein.');
+      }
     } finally {
       lookupBtn.disabled = false;
     }
   }
 
-  function renderTokenScreen({ tokenNumber, clientName, service, alreadyIssued }) {
+  function renderTokenScreen({ tokenNumber, clientName, service, alreadyIssued, wifiClaimCode }) {
+    currentWifiClaim = wifiClaimCode || '';
     tokenNumberEl.textContent = tokenNumber;
     tokenClientEl.textContent = clientName;
     tokenServiceEl.textContent = service || 'Walk-in';
@@ -171,10 +181,15 @@
           clientName: res.client_name,
           service: res.service,
           alreadyIssued: Boolean(res.already_issued),
+          wifiClaimCode: res.wifi_claim_code || '',
         });
       }
-    } catch (_) {
-      showStatus('Token nahi ban saka. Staff se rabta karein.');
+    } catch (err) {
+      if (err && err.status === 429) {
+        showStatus('Bohat zyada koshishain — thori der baad dobara koshish karein.');
+      } else {
+        showStatus('Token nahi ban saka. Staff se rabta karein.');
+      }
     } finally {
       issueBtn.disabled = false;
     }
@@ -187,12 +202,20 @@
   }
 
   async function openWifiModal() {
+    if (!currentWifiClaim) {
+      wifiSsidEl.textContent = 'Pehle apna token lein, phir Shop WiFi QR khule ga.';
+      wifiQrBox.innerHTML = '';
+      wifiModal.classList.remove('hidden');
+      wifiAutoClear.schedule();
+      return;
+    }
     wifiQrBox.innerHTML = '<p style="color:#AEB6C2;">Loading WiFi QR...</p>';
     wifiModal.classList.remove('hidden');
     wifiAutoClear.schedule();
     try {
-      const data = await callRpc('get_public_kiosk_wifi', {
+      const data = await callRpc('get_kiosk_wifi_for_token', {
         p_shop_id: cfg.shopId,
+        p_claim_code: currentWifiClaim,
       });
       const model = L.buildWifiModalModel(data);
       if (!model.visible) {

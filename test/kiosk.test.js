@@ -58,3 +58,20 @@ test('WiFi QR modal shows SSID + QR payload and never exposes plaintext password
   const html = fs.readFileSync(path.join(__dirname, '..', 'kiosk.html'), 'utf8');
   assert.equal(/wifi-password/i.test(html), false);
 });
+
+test('kiosk.js requires a token claim code for WiFi QR and never calls get_public_kiosk_wifi', () => {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'kiosk.js'), 'utf8');
+  assert.equal(/get_public_kiosk_wifi/.test(js), false);
+  assert.match(js, /get_kiosk_wifi_for_token/);
+  assert.match(js, /p_claim_code/);
+  assert.match(js, /status === 429/);
+
+  const state = K.formatLookupState({
+    found: true,
+    client_name: 'Bilal',
+    last_service: 'Gold',
+    today_token: 'T-04',
+    wifi_claim_code: 'abc123',
+  });
+  assert.equal(state.wifiClaimCode, 'abc123');
+});
