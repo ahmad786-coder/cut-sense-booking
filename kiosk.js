@@ -145,7 +145,7 @@
       screenAutoClear.schedule();
     } catch (err) {
       if (err && err.status === 429) {
-        showStatus('Bohat zyada koshishain — thori der baad dobara koshish karein.');
+        showStatus('Bohat zyada koshishain. Thori der baad dobara koshish karein.');
       } else {
         showStatus('Rabta nahi ho saka. Dobara koshish karein.');
       }
@@ -186,7 +186,7 @@
       }
     } catch (err) {
       if (err && err.status === 429) {
-        showStatus('Bohat zyada koshishain — thori der baad dobara koshish karein.');
+        showStatus('Bohat zyada koshishain. Thori der baad dobara koshish karein.');
       } else {
         showStatus('Token nahi ban saka. Staff se rabta karein.');
       }

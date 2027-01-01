@@ -133,7 +133,7 @@ test('tv.html empty queue state renders clean placeholders', async () => {
   assert.equal(env.elements['sound-btn'].textContent, 'Voice not supported');
   assert.match(env.elements['serving-grid'].innerHTML, /No chairs currently serving/);
   assert.match(env.elements['waiting-list'].innerHTML, /No one waiting/);
-  assert.equal(env.elements['waiting-title'].textContent, 'Waiting • انتظار میں (0)');
+  assert.equal(env.elements['waiting-title'].textContent, 'Waiting (0)');
 });
 
 test('tv.html voice announcement speaks once per token+chair when sound enabled and retries when offline', async () => {

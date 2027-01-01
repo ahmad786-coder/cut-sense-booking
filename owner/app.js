@@ -691,7 +691,7 @@
                   return `
                     <tr>
                       <td><strong>${esc(e.name)}</strong></td>
-                      <td>${esc(e.phone)}<br><small style="color:var(--muted);">${esc(e.email || '—')}</small></td>
+                      <td>${esc(e.phone)}<br><small style="color:var(--muted);">${esc(e.email || 'No email')}</small></td>
                       <td><span class="badge ${e.auth_user_id ? 'badge-green' : 'badge-red'}">${e.auth_user_id ? 'Linked' : 'Not linked'}</span></td>
                       <td><span class="badge badge-gold">${esc(payLabel)}</span></td>
                       <td>${attBadge}</td>
@@ -720,7 +720,7 @@
                         <td>${esc(empNameMap.get(lr.employee_id) || 'Staff')}</td>
                         <td>${esc(lr.from_date)}</td>
                         <td>${esc(lr.to_date)}</td>
-                        <td>${esc(lr.reason || '—')}</td>
+                        <td>${esc(lr.reason || '-')}</td>
                         <td><span class="badge ${lr.status === 'approved' ? 'badge-green' : lr.status === 'rejected' ? 'badge-red' : 'badge-gold'}">${esc(lr.status)}</span></td>
                       </tr>`,
                       )

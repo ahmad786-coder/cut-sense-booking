@@ -119,20 +119,20 @@
   function renderCatalog() {
     pkgGrid.innerHTML = PACKAGES.map((p) => `
       <div class="pkg">
-        <div class="pkg-title">${p.name} — ${durationLabel(p.name)}</div>
-        <div class="pkg-price">IN JUST Rs ${p.price}</div>
+        <div class="pkg-title">${p.name} · ${durationLabel(p.name)}</div>
+        <div class="pkg-price">Rs ${Number(p.price).toLocaleString('en-US')}</div>
         <ul class="pkg-items">${p.items.map((i) => `<li>${i}</li>`).join('')}</ul>
       </div>
     `).join('');
     document.getElementById('single-services').textContent = SINGLES
-      .map((name) => `${name} — ${durationLabel(name)}`)
+      .map((name) => `${name} · ${durationLabel(name)}`)
       .join(' • ');
     serviceSelect.innerHTML = '';
     const names = [...PACKAGES.map((p) => p.name), ...SINGLES];
     names.forEach((name, index) => {
       const opt = document.createElement('option');
       opt.value = name;
-      opt.textContent = `${name} — ${durationLabel(name)}`;
+      opt.textContent = `${name} · ${durationLabel(name)}`;
       opt.selected = index === 0;
       opt.defaultSelected = index === 0;
       serviceSelect.appendChild(opt);
@@ -296,7 +296,7 @@
       const name = (freeNames && freeNames[0]) || (only && only.textContent) || '';
       availabilityNote.textContent = [
         baseAvailabilityNote,
-        `Sirf ${name} available hai — wohi barber assign hoga.`,
+        `Sirf ${name} available hai. Wohi barber assign hoga.`,
       ]
         .filter(Boolean)
         .join(' ');

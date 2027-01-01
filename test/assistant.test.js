@@ -182,7 +182,7 @@ test('(f) AI outage shows fallback and the booking form still submits', async ()
   const chatText = elements.get('chat-log').children
     .map((child) => child.textContent)
     .join('\n');
-  assert.match(chatText, /AI assistant abhi unavailable hai/);
+  assert.match(chatText, /Booking chat abhi unavailable hai/);
   assert.equal(elements.get('chat-send').disabled, false);
 
   chatInput.value = 'Can I try the assistant again?';

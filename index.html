@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cut Sense Salon — Rahim Yar Khan | Online Booking</title>
+  <title>Cut Sense Salon | Rahim Yar Khan Online Booking</title>
   <meta
     name="description"
-    content="Cut Sense Salon — Men's Barbershop on Main Road Shahnawaz Colony, Foji Chowk, Rahim Yar Khan. Hair Cutting, Hair Styling, Khat/Shave, Facial, Skin Polish &amp; Packages (8:00 AM – 12:00 AM Daily)."
+    content="Cut Sense Salon, Men's Barbershop on Main Road Shahnawaz Colony, Foji Chowk, Rahim Yar Khan. Hair Cutting, Hair Styling, Khat/Shave, Facial, Skin Polish &amp; Packages (8:00 AM to 12:00 AM Daily)."
   />
-  <meta property="og:title" content="Cut Sense Salon — Rahim Yar Khan | Online Booking" />
+  <meta property="og:title" content="Cut Sense Salon | Rahim Yar Khan Online Booking" />
   <meta
     property="og:description"
-    content="Men's Barbershop on Main Road Shahnawaz Colony, Foji Chowk, Rahim Yar Khan. Haircut, Shave, Facial &amp; Packages — 8:00 AM to 12:00 AM Daily."
+    content="Men's Barbershop on Main Road Shahnawaz Colony, Foji Chowk, Rahim Yar Khan. Haircut, Shave, Facial &amp; Packages, 8:00 AM to 12:00 AM Daily."
   />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Cut Sense Salon" />
@@ -29,25 +29,27 @@
   <header class="header">
     <img src="logo_gold.png" alt="Cut Sense Salon" class="logo" />
     <h1 id="salon-name">Cut Sense Salon</h1>
-    <p id="salon-subtitle" class="subtitle">Men's Barbershop • Rahim Yar Khan | کٹ سینس سیلون</p>
-    <p id="salon-meta" class="meta">8:00 AM – 12:00 AM Daily • Main Road Shahnawaz Colony, Foji Chowk</p>
+    <p id="salon-subtitle" class="subtitle">Men's Barbershop · Rahim Yar Khan</p>
+    <p class="slogan">GOOD HAIR GOOD MOOD</p>
+    <p id="salon-meta" class="meta">8:00 AM to 12:00 AM Daily · Main Road Shahnawaz Colony, Foji Chowk</p>
     <div class="header-links">
       <a id="salon-call-link" href="tel:03083051009" class="btn btn-primary">Call 0308-3051009</a>
       <a id="salon-whatsapp-link" href="https://wa.me/923083051009" target="_blank" rel="noopener" class="btn btn-secondary">WhatsApp</a>
     </div>
   </header>
+  <div class="checker-rule" aria-hidden="true"></div>
 
   <main class="container">
-    <section class="card">
+    <section class="card card-catalog">
       <h2>Packages &amp; Services | پیکیجز اور سروسز</h2>
       <div id="packages-grid" class="packages-grid"></div>
       <h3 class="mt">Single Services (No fixed price) | سنگل سروسز</h3>
       <p id="single-services" class="muted"></p>
     </section>
 
-    <section class="card" id="booking-section">
+    <section class="card card-primary" id="booking-section">
       <h2>Book Appointment | اپائنٹمنٹ بک کریں</h2>
-      <a id="hero-ai-link" class="btn btn-text hero-ai-link-layout" href="#concierge-drawer">Jaldi mein hain? AI Assistant se 10 seconds mein slot book karein →</a>
+      <a id="hero-ai-link" class="btn btn-text hero-ai-link-layout" href="#concierge-drawer">Jaldi mein hain? Chat se slot book karein</a>
       <form id="booking-form">
         <label>Service | سروس
           <select id="service-select" required multiple size="6"></select>
@@ -86,7 +88,7 @@
         <p class="muted">Optional. Sirf tab bhejenge jab aap razi hon.</p>
 
         <p id="remember-line" class="muted remember-line hidden">
-          Welcome back, <span id="remember-greeting"></span> —
+          Welcome back, <span id="remember-greeting"></span>.
           <button type="button" id="forget-client" class="btn btn-text">Not you? Change</button>
         </p>
 
@@ -97,7 +99,7 @@
       <div id="confirmation-box" class="confirmation hidden">
         <h3>Booking Received! | بکنگ موصول ہو گئی</h3>
         <p id="confirm-details"></p>
-        <p class="muted">Owner will confirm — we will contact you on WhatsApp.<br/>اونر کنفرم کرے گا — ہم آپ سے واٹس ایپ پر رابطہ کریں گے۔</p>
+        <p class="muted">Owner will confirm. We will contact you on WhatsApp.<br/>اونر کنفرم کرے گا، ہم آپ سے واٹس ایپ پر رابطہ کریں گے۔</p>
         <a id="confirm-whatsapp-btn" class="btn btn-primary full hidden" target="_blank" rel="noopener">WhatsApp par confirm karein</a>
         <button type="button" id="book-another-btn" class="btn btn-secondary full">Book Another | نئی بکنگ</button>
       </div>
@@ -105,13 +107,20 @@
 
   </main>
 
+  <footer class="site-footer">
+    <a href="privacy.html">Privacy Policy</a>
+    <span aria-hidden="true">·</span>
+    <a href="terms.html">Terms</a>
+    <div class="footer-meta">Cut Sense Salon · Rahim Yar Khan · 0308-3051009</div>
+  </footer>
+
   <button type="button" id="concierge-button" class="btn btn-pill concierge-fab-pos" aria-controls="concierge-drawer" aria-expanded="false">
-    Quick Book with AI
+    Chat to Book
   </button>
   <div id="concierge-backdrop" class="concierge-backdrop hidden"></div>
   <aside id="concierge-drawer" class="concierge-drawer" aria-hidden="true" inert>
     <div class="concierge-header">
-      <h2>AI Booking Assistant</h2>
+      <h2>Booking Chat</h2>
       <button type="button" id="concierge-close" class="btn btn-text concierge-close-layout" aria-label="Close">×</button>
     </div>
     <div id="chat-log" class="chat-log">

@@ -173,7 +173,7 @@ function loadConciergePage({ reply = 'Assalam-o-Alaikum!' } = {}) {
 test('(a) floating concierge button renders bottom-right and opens the drawer', () => {
   const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
   const css = fs.readFileSync(path.resolve(__dirname, '..', 'styles.css'), 'utf8');
-  assert.match(html, /id="concierge-button"[^>]*>[\s\S]*Quick Book with AI/);
+  assert.match(html, /id="concierge-button"[^>]*>[\s\S]*Chat to Book/);
   assert.match(css, /\.concierge-fab-pos\s*\{[\s\S]*position:\s*fixed;[\s\S]*right:\s*16px;[\s\S]*bottom:\s*16px;/);
   const page = loadConciergePage();
   const button = page.elements.get('concierge-button');
@@ -233,7 +233,7 @@ test('(e) assistant is not in the hero or page flow and the hero trigger is pres
   const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
   assert.doesNotMatch(html, /<section[^>]*id="assistant-section"/);
   assert.match(html, /id="hero-ai-link"/);
-  assert.match(html, /Jaldi mein hain\? AI Assistant se 10 seconds mein slot book karein →/);
+  assert.match(html, /Jaldi mein hain\? Chat se slot book karein/);
   assert.ok(html.indexOf('id="booking-section"') < html.indexOf('id="concierge-drawer"'));
   assert.doesNotMatch(html.slice(html.indexOf('<header'), html.indexOf('<main')), /concierge-drawer|assistant-section/);
 });

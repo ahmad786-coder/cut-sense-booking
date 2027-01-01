@@ -8,10 +8,10 @@ const root = path.resolve(__dirname, '..');
 
 test('booking page has Google search title, Rahim Yar Khan services description, and Open Graph tags', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /<title>Cut Sense Salon — Rahim Yar Khan \| Online Booking<\/title>/);
+  assert.match(html, /<title>Cut Sense Salon \| Rahim Yar Khan Online Booking<\/title>/);
   assert.match(html, /<meta[^>]+name="description"[^>]+Rahim Yar Khan/);
   assert.match(html, /<meta[^>]+name="description"[^>]+Hair Cutting/);
-  assert.match(html, /<meta[^>]+property="og:title"[^>]+Cut Sense Salon — Rahim Yar Khan \| Online Booking/);
+  assert.match(html, /<meta[^>]+property="og:title"[^>]+Cut Sense Salon \| Rahim Yar Khan Online Booking/);
   assert.match(html, /<meta[^>]+property="og:description"/);
   assert.match(html, /<meta[^>]+property="og:image"[^>]+logo_gold\.png/);
 });

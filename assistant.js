@@ -98,7 +98,7 @@
         appendMsg(
           'Assistant',
           (data && typeof data.error === 'string' && data.error) ||
-            'AI assistant abhi unavailable hai — baraye meharbani neeche booking form use karein.',
+            'Booking chat abhi unavailable hai. Baraye meharbani neeche booking form use karein.',
         );
         return;
       }
@@ -114,7 +114,7 @@
       const cleanReply = reply.replace(/\[BOOKING_READY:[\s\S]*?\]/g, '').trim();
       appendMsg('Assistant', cleanReply || 'Booking details received!');
     } catch {
-      appendMsg('Assistant', 'AI assistant abhi unavailable hai — baraye meharbani neeche booking form use karein.');
+      appendMsg('Assistant', 'Booking chat abhi unavailable hai. Baraye meharbani neeche booking form use karein.');
     } finally {
       chatSend.disabled = false;
     }
