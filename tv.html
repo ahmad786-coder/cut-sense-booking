@@ -39,7 +39,15 @@
     .waiting-name { color: #FFFFFF; font-size: 1.15rem; font-weight: 600; margin-top: 4px; }
     .waiting-service { color: #AEB6C2; font-size: 0.95rem; margin-top: 2px; }
     .tv-empty { color: #AEB6C2; font-size: 1.1rem; padding: 12px 0; }
-    .tv-footer { margin-top: 28px; color: #AEB6C2; font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; font-variant-numeric: tabular-nums; }
+    .chairs-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 22px; }
+    .chair-box { background: #16181D; border: 1px solid #2B2B2B; border-radius: 8px; padding: 12px 14px; font-variant-numeric: tabular-nums; }
+    .chair-box.closed { background: #0E0F12; color: #AEB6C2; }
+    .chair-label { color: #D4AF37; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .chair-box.closed .chair-label { color: #AEB6C2; }
+    .chair-name { color: #FFFFFF; font-size: 1rem; font-weight: 700; margin-top: 2px; }
+    .chair-box.closed .chair-name { color: #FF5252; }
+    .chair-state { color: #AEB6C2; font-size: 0.85rem; margin-top: 2px; }
+    .tv-footer { margin-top: 24px; color: #AEB6C2; font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; font-variant-numeric: tabular-nums; }
     @media (max-width: 640px) {
       .tv-wrap { padding: 16px; }
       .tv-header { flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -78,6 +86,15 @@
       <h2 class="tv-section-title"><span id="waiting-title">Waiting (0)</span><span class="tv-section-ur" dir="rtl">انتظار میں</span></h2>
       <div class="waiting-list" id="waiting-list">
         <div class="tv-empty">No one waiting</div>
+      </div>
+    </section>
+
+    <section aria-label="Chair status">
+      <div class="chairs-strip" id="chairs-strip">
+        <div class="chair-box"><div class="chair-label">Chair 1</div><div class="chair-name">Ali</div><div class="chair-state">Ready</div></div>
+        <div class="chair-box"><div class="chair-label">Chair 2</div><div class="chair-name">Haider</div><div class="chair-state">Ready</div></div>
+        <div class="chair-box"><div class="chair-label">Chair 3</div><div class="chair-name">Kashi</div><div class="chair-state">Ready</div></div>
+        <div class="chair-box closed"><div class="chair-label">Chair 4</div><div class="chair-name">Closed</div><div class="chair-state">3 barbers active</div></div>
       </div>
     </section>
     </main>
